@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 
 // URL
-const SERVER_URL = 'http://192.168.1.33:5000';
+const SERVER_URL = 'https://medifirsttt-production.up.railway.app';
 
 const API_BASE_URL = `${SERVER_URL}/api`;
 
