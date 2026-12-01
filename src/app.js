@@ -1,58 +1,44 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const compression = require('compression');
-const path = require('path');
-require('dotenv').config();
-
-const authRoutes = require('./routes/authRoutes');
-const userRoutes = require('./routes/userRoutes');
-const firstAidRoutes = require('./routes/firstAidRoutes');
-const adminRoutes = require('./routes/adminRoutes');
-const hospitalRoutes = require('./routes/hospitalRoutes');
-const chatbotRoutes = require('./routes/chatbotRoutes');
-const settingsController = require('./controllers/settingsController');
-const notificationController = require('./controllers/notificationController');
-const errorHandler = require('./middlewares/errorHandler');
-const { apiLimiter } = require('./middlewares/rateLimiter');
 
 const app = express();
 
-app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: '*', credentials: true, methods: ['GET','POST','PUT','DELETE','PATCH','OPTIONS'], allowedHeaders: ['Content-Type','Authorization'] }));
-app.use(compression());
+app.use(cors());
 app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(morgan('dev'));
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
-app.use('/api', apiLimiter);
+app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
-app.get('/', (req, res) => {
-  res.json({ success: true, message: '🏥 MediFirst API v1.0.0', status: 'healthy', endpoints: { auth: '/api/auth', user: '/api/user', firstAid: '/api/first-aid' } });
-});
-
-app.get('/health', (req, res) => {
-  res.json({ success: true, status: 'healthy', timestamp: new Date().toISOString(), uptime: process.uptime() });
-});
-
-app.use('/api/auth', authRoutes);
-app.use('/api/user', userRoutes);
-app.use('/api/first-aid', firstAidRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/hospitals', hospitalRoutes);
-app.use('/api/chatbot', chatbotRoutes);
-app.use('/api/hotlines', (req, res, next) => { // public read of active hotlines (One-Tap Call)
-  if (req.method === 'GET' && req.path === '/') return settingsController.getPublicHotlines(req, res, next);
+// Logs every request so you can see what the phone calls
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.originalUrl}`);
   next();
 });
 
-app.use('/api/notifications/public', notificationController.getPublicNotifications);
+app.get('/api/health', (req, res) => res.json({ ok: true, name: 'MediFirst API' }));
 
-app.use((req, res) => {
-  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.path}` });
+// ── Routes ──
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/first-aid', require('./routes/firstAidRoutes'));
+app.use('/api/hospitals', require('./routes/hospitalRoutes'));
+app.use('/api/chatbot', require('./routes/chatbotRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/user', require('./routes/userRoutes'));
+app.use('/api/settings', require('./routes/publicSettingsRoutes'));
+app.get('/api/hotlines', require('./controllers/settingsController').getPublicHotlines);
+app.get('/api/notifications/public', require('./controllers/notificationController').getPublicNotifications);
+
+// Routes not yet confirmed against the mobile app. Keep only the prefixes the app really calls.
+app.use('/api/ai', require('./routes/groqChatRoutes'));
+app.use('/api/chatbot-responses', require('./routes/chatbotResponseRoutes'));
+app.use('/api/call-logs', require('./routes/callLogRoutes'));
+app.use('/api/logs', require('./routes/logEventRoutes'));
+
+app.use((req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` }));
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ message: err.message || 'Server error' });
 });
-
-app.use(errorHandler);
 
 module.exports = app;

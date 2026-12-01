@@ -1,5 +1,11 @@
 const Hotline = require('../models/Hotline');
 const SystemSetting = require('../models/SystemSetting');
+const { logSystemEvent } = require('../utils/systemLogger');
+const { actorOf, deviceOf } = require('../utils/requestDevice');
+
+// The only settings the admin can see or change.
+// SMS, hospital locator, and GPS sharing stay in the database for the app, but are not managed here.
+const ADMIN_SETTING_KEYS = ['enable_chatbot', 'enable_first_aid_guides', 'maintenance_mode'];
 
 // ── Emergency Hotlines (admin) ──
 // GET /api/admin/hotlines
@@ -56,7 +62,7 @@ exports.deleteHotline = async (req, res) => {
 // GET /api/admin/settings
 exports.getSystemSettings = async (req, res) => {
   try {
-    const settings = await SystemSetting.find().sort({ settingKey: 1 });
+    const settings = await SystemSetting.find({ settingKey: { $in: ADMIN_SETTING_KEYS } }).sort({ settingKey: 1 });
     res.json({ success: true, settings });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Server error', error: e.message });
@@ -66,6 +72,9 @@ exports.getSystemSettings = async (req, res) => {
 // PUT /api/admin/settings/:key
 exports.updateSystemSetting = async (req, res) => {
   try {
+    if (!ADMIN_SETTING_KEYS.includes(req.params.key)) {
+      return res.status(400).json({ success: false, message: 'This setting is not managed from the admin screen.' });
+    }
     const { value, description, isEnabled } = req.body;
     const s = await SystemSetting.findOne({ settingKey: req.params.key });
     if (!s) return res.status(404).json({ success: false, message: 'Setting not found.' });
@@ -73,6 +82,23 @@ exports.updateSystemSetting = async (req, res) => {
     if (description !== undefined) s.description = description;
     if (isEnabled !== undefined) s.isEnabled = !!isEnabled;
     await s.save();
+
+    // Log maintenance mode changes so they show under the System filter.
+    if (req.params.key === 'maintenance_mode') {
+      try {
+        await logSystemEvent(req, {
+          type: 'system',
+          action: 'maintenance_changed',
+          description: `Maintenance mode set to ${s.isEnabled ? 'ON' : 'OFF'}`,
+          actor: await actorOf(req),
+          device: { deviceName: await deviceOf(req) },
+          target: { model: 'SystemSetting', id: String(s._id) },
+        });
+      } catch (logErr) {
+        console.error('System log failed:', logErr.message);
+      }
+    }
+
     res.json({ success: true, setting: s });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Server error', error: e.message });
