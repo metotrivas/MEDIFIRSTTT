@@ -1,7 +1,3 @@
-// backend/scripts/createAdmin.js
-// Run from the backend folder:
-//   node scripts/createAdmin.js local
-//   node scripts/createAdmin.js atlas
 require('dotenv').config();
 const mongoose = require('mongoose');
 const User = require('../src/models/User');   // path matches backend/src/models/User.js
