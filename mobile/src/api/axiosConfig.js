@@ -6,8 +6,6 @@ const SERVER_URL = 'https://medifirsttt-production.up.railway.app';
 
 const API_BASE_URL = `${SERVER_URL}/api`;
 
-// Same device name the login screen sends (for example "SM-A546E").
-// Header values must be plain ASCII, so other characters are removed.
 const DEVICE_NAME = String(Device.modelName || Device.deviceName || '')
   .replace(/[^\x20-\x7E]/g, '')
   .trim();

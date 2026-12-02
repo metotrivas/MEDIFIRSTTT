@@ -24,17 +24,26 @@ const Body = ({ children }) => (
 export default function AboutModal({ visible, onClose }) {
   return (
     <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
-    >
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-        <ModalHeader title="About MediFirst" onClose={onClose} />
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+  visible={visible}
+  animationType="slide"
+  transparent={false}
+  statusBarTranslucent
+  onRequestClose={onClose}
+>
+  <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
+    <View style={{ flex: 1 }}>
+      <ModalHeader title="Privacy Policy" onClose={onClose} />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 40 }}
+        showsVerticalScrollIndicator
+        nestedScrollEnabled
         >
+        {/* existing content stays the same */}
+           </ScrollView>
+         </View>
+         </SafeAreaView>
+        </Modal>
           <View style={{ alignItems: 'center', paddingVertical: 20 }}>
             <Text style={{ fontSize: 26, fontWeight: '900', color: '#1a1a2e' }}>MediFirst</Text>
             <Text style={{ fontSize: 12, color: '#e74c3c', fontWeight: '700', marginTop: 4 }}>

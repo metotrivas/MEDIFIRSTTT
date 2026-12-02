@@ -80,9 +80,12 @@ function StepList({ steps }) {
 const openSms = async (number, message) => {
   const separator = Platform.OS === 'ios' ? '&' : '?';
   const url = `sms:${number}${separator}body=${encodeURIComponent(message)}`;
-  const canOpen = await Linking.canOpenURL(url);
-  if (canOpen) await Linking.openURL(url);
-  return canOpen;
+  try {
+    await Linking.openURL(url);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 export default function EmergencyScreen() {

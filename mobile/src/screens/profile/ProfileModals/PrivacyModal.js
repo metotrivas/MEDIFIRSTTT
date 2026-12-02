@@ -40,17 +40,26 @@ const SECTIONS = [
 export default function PrivacyModal({ visible, onClose }) {
   return (
     <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
-    >
+  visible={visible}
+  animationType="slide"
+  transparent={false}
+  statusBarTranslucent
+  onRequestClose={onClose}
+>
       <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-        <ModalHeader title="Privacy Policy" onClose={onClose} />
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-        >
+    <View style={{ flex: 1 }}>
+      <ModalHeader title="Privacy Policy" onClose={onClose} />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 40 }}
+        showsVerticalScrollIndicator
+        nestedScrollEnabled
+      >
+        {/* existing content stays the same */}
+          </ScrollView>
+        </View>
+        <SafeAreaView>
+        </Modal>
           {SECTIONS.map((s, i) => (
             <View key={i} style={{ marginBottom: 22 }}>
               <Text style={{ fontSize: 13, fontWeight: '800', color: '#1a1a2e', marginBottom: 6 }}>
