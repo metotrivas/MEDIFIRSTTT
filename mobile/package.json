@@ -2,6 +2,16 @@
   "name": "medifirst-mobile",
   "version": "1.0.0",
   "main": "node_modules/expo/AppEntry.js",
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": [
+          "expo-av",
+          "@react-native-community/slider"
+        ]
+      }
+    }
+  },
   "scripts": {
     "start": "npx expo start",
     "android": "expo start --android",
