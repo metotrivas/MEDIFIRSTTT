@@ -20,7 +20,7 @@ const SOURCES = [
     items: [
       {
         title: 'How to Perform CPR on an Adult, Child, Baby',
-        url: 'https://www.globalfirstaidcentre.org/cardiopulmonary-resuscitation/',
+        url: 'https://www.globalfirstaidcentre.org/unresponsive-and-abnormal-breathing-adolescent-and-adult/',
       },
     ],
   },
@@ -29,7 +29,7 @@ const SOURCES = [
     items: [
       {
         title: 'How to Help a Choking Victim',
-        url: 'https://www.globalfirstaidcentre.org/foreign-body-airway-obstruction/',
+        url: 'https://www.globalfirstaidcentre.org/choking/',
       },
     ],
   },
@@ -38,7 +38,7 @@ const SOURCES = [
     items: [
       {
         title: 'How to Treat a Burn',
-        url: 'https://www.globalfirstaidcentre.org/burns/',
+        url: 'https://www.globalfirstaidcentre.org/burns-2/',
       },
     ],
   },
@@ -65,7 +65,7 @@ const SOURCES = [
     items: [
       {
         title: 'How to Help Someone Having a Seizure',
-        url: 'https://www.globalfirstaidcentre.org/seizures/',
+        url: 'https://www.globalfirstaidcentre.org/seizure/',
       },
     ],
   },

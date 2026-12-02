@@ -30,12 +30,10 @@ const PROTOCOL_ORDER = [
   { guideId: 'local_stroke', icon: 'fitness' },
 ];
 
-
 // Removes spaces, dashes, dots and brackets so the messages app reads the number.
 const cleanNumber = (n) => String(n || '').replace(/[\s\-().]/g, '');
 
 // Builds an accurate subtitle from the user's saved emergency contacts.
-// TIP: move this into src/utils/ and import it in UserHomeScreen too, so both stay in sync.
 const getNotifySubtitle = (contacts, isGuest) => {
   if (isGuest) return 'Sign in and add emergency contacts to use this';
   if (!contacts || contacts.length === 0) {
@@ -96,6 +94,7 @@ export default function EmergencyScreen() {
   const [notifyMsg, setNotifyMsg] = useState('');
   // The 7 guides as the admin manages them. Hidden guides are left out.
   const [merged, setMerged] = useState(() => mergeWithCatalog([]));
+
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -115,6 +114,7 @@ export default function EmergencyScreen() {
     const guide = merged.find((g) => g._id === p.guideId);
     return guide ? { ...p, guide } : null;
   }).filter(Boolean);
+
   const { isGuest } = useSelector((state) => state.auth);
   const dialAndLog = useCallLogger({ canLog: !isGuest, source: 'emergency' });
 
@@ -209,9 +209,9 @@ export default function EmergencyScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
+    <View style={styles.container}>
 
-      {/* ══ HEADER ══ */}
+      {/* ══ HEADER (fixed, does not scroll) ══ */}
       <SafeAreaView style={styles.appHeader}>
         {Platform.OS === 'android' && <View style={{ height: StatusBar.currentHeight || 0 }} />}
         <View style={styles.hdrInner}>
@@ -222,114 +222,122 @@ export default function EmergencyScreen() {
         </View>
       </SafeAreaView>
 
-      {/* ══ QUICK ACTIONS ══ */}
-      <SectionHeader title="Emergency Tools" />
+      {/* ══ SCROLLABLE CONTENT ══ */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
 
-      <View style={styles.unifiedCard}>
-        <TouchableOpacity style={styles.cardRow} onPress={() => callNumber('911', 'Emergency Services')} activeOpacity={0.82}>
-          <View style={[styles.rowIcon, { backgroundColor: '#e74c3c' }]}>
-            <Ionicons name="call" size={22} color="#fff" />
-          </View>
-          <View style={styles.rowText}>
-            <Text style={styles.rowTitle}>Call 911</Text>
-            <Text style={styles.rowSub}>Ambulance · Fire · Police</Text>
-          </View>
-          <View style={styles.rowBadge}>
-            <Text style={styles.rowBadgeText}>CALL</Text>
-          </View>
-        </TouchableOpacity>
-        <View style={styles.cardDivider} />
-        <TouchableOpacity style={styles.cardRow} onPress={openNotify} disabled={locating} activeOpacity={0.82}>
-          <View style={[styles.rowIcon, { backgroundColor: '#27ae60' }]}>
-            <Ionicons name={locating ? 'hourglass-outline' : 'people'} size={22} color="#fff" />
-          </View>
-          <View style={styles.rowText}>
-            <Text style={styles.rowTitle}>{locating ? 'Getting Location…' : 'Notify My Contacts'}</Text>
-            <Text style={styles.rowSub} numberOfLines={2}>
-              {getNotifySubtitle(contacts, isGuest)}
-            </Text>
-          </View>
-          <View style={styles.rowBadge}>
-            <Text style={styles.rowBadgeText}>SMS</Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+        {/* ══ QUICK ACTIONS ══ */}
+        <SectionHeader title="Emergency Tools" />
 
-      {/* ══ EMERGENCY NUMBERS ══ */}
-      <SectionHeader title="Emergency Numbers" />
+        <View style={styles.unifiedCard}>
+          <TouchableOpacity style={styles.cardRow} onPress={() => callNumber('911', 'Emergency Services')} activeOpacity={0.82}>
+            <View style={[styles.rowIcon, { backgroundColor: '#e74c3c' }]}>
+              <Ionicons name="call" size={22} color="#fff" />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>Call 911</Text>
+              <Text style={styles.rowSub}>Ambulance · Fire · Police</Text>
+            </View>
+            <View style={styles.rowBadge}>
+              <Text style={styles.rowBadgeText}>CALL</Text>
+            </View>
+          </TouchableOpacity>
+          <View style={styles.cardDivider} />
+          <TouchableOpacity style={styles.cardRow} onPress={openNotify} disabled={locating} activeOpacity={0.82}>
+            <View style={[styles.rowIcon, { backgroundColor: '#27ae60' }]}>
+              <Ionicons name={locating ? 'hourglass-outline' : 'people'} size={22} color="#fff" />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>{locating ? 'Getting Location…' : 'Notify My Contacts'}</Text>
+              <Text style={styles.rowSub} numberOfLines={2}>
+                {getNotifySubtitle(contacts, isGuest)}
+              </Text>
+            </View>
+            <View style={styles.rowBadge}>
+              <Text style={styles.rowBadgeText}>SMS</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
 
-      <View style={styles.unifiedCard}>
-        {hotlines.map((e, idx) => (
-          <React.Fragment key={`${e.title}-${e.number}`}>
-            <TouchableOpacity style={styles.cardRow} onPress={() => callNumber(e.number, e.title)} activeOpacity={0.82}>
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle}>{e.title}</Text>
-                <Text style={styles.rowNumber}>{e.number}</Text>
-                <Text style={styles.rowSub}>{e.sub}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#bbb" />
-            </TouchableOpacity>
-            {idx < hotlines.length - 1 && <View style={styles.cardDivider} />}
-          </React.Fragment>
-        ))}
-      </View>
+        {/* ══ EMERGENCY NUMBERS ══ */}
+        <SectionHeader title="Emergency Numbers" />
 
-      {/* ══ FIRST AID PROTOCOLS (same content as the guides, read-only, not clickable) ══ */}
-      <SectionHeader title="First Aid Protocols" />
-
-      <View style={styles.unifiedCard}>
-        {PROTOCOLS.map((p, idx) => {
-          const variants = Array.isArray(p.guide.variants) ? p.guide.variants : [];
-          return (
-            <React.Fragment key={p.guideId}>
-              <View style={styles.protoBlock}>
-                <View style={styles.protoHeader}>
-                  <View style={styles.tipIcon}>
-                    <Ionicons name={p.icon} size={22} color="#e74c3c" />
-                  </View>
-                  <View style={styles.tipBody}>
-                    <Text style={styles.tipTitle}>{p.guide.title}</Text>
-                    <Text style={styles.tipText}>{p.guide.description}</Text>
-                  </View>
+        <View style={styles.unifiedCard}>
+          {hotlines.map((e, idx) => (
+            <React.Fragment key={`${e.title}-${e.number}`}>
+              <TouchableOpacity style={styles.cardRow} onPress={() => callNumber(e.number, e.title)} activeOpacity={0.82}>
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>{e.title}</Text>
+                  <Text style={styles.rowNumber}>{e.number}</Text>
+                  <Text style={styles.rowSub}>{e.sub}</Text>
                 </View>
-
-                {variants.length > 0 ? (
-                  variants.map((v) => (
-                    <View key={v._id || v.title} style={styles.variantBlock}>
-                      <Text style={styles.variantTitle}>
-                        {v.variantLabel || v.title}{v.ageNote ? ` · ${v.ageNote}` : ''}
-                      </Text>
-                      <StepList steps={v.steps} />
-                    </View>
-                  ))
-                ) : (
-                  <View style={styles.variantBlock}>
-                    <StepList steps={p.guide.steps} />
-                  </View>
-                )}
-              </View>
-              {idx < PROTOCOLS.length - 1 && <View style={styles.cardDivider} />}
+                <Ionicons name="chevron-forward" size={20} color="#bbb" />
+              </TouchableOpacity>
+              {idx < hotlines.length - 1 && <View style={styles.cardDivider} />}
             </React.Fragment>
-          );
-        })}
-      </View>
+          ))}
+        </View>
 
-      {/* ══ DISCLAIMER ══ */}
-      <View style={styles.unifiedCard}>
-        <View style={styles.tipRow}>
-          <View style={styles.tipIcon}>
-            <Ionicons name="alert-circle" size={22} color="#f39c12" />
-          </View>
-          <View style={styles.tipBody}>
-            <Text style={styles.tipTitle}>Disclaimer</Text>
-            <Text style={styles.tipText}>
-              This app provides general first-aid guidance for informational purposes only and is not a medical substitute. Always <Text style={{ fontWeight: '700', color: '#c0392b' }}>call 911</Text> or your local emergency number.
-            </Text>
+        {/* ══ FIRST AID PROTOCOLS (same content as the guides, read-only, not clickable) ══ */}
+        <SectionHeader title="First Aid Protocols" />
+
+        <View style={styles.unifiedCard}>
+          {PROTOCOLS.map((p, idx) => {
+            const variants = Array.isArray(p.guide.variants) ? p.guide.variants : [];
+            return (
+              <React.Fragment key={p.guideId}>
+                <View style={styles.protoBlock}>
+                  <View style={styles.protoHeader}>
+                    <View style={styles.tipIcon}>
+                      <Ionicons name={p.icon} size={22} color="#e74c3c" />
+                    </View>
+                    <View style={styles.tipBody}>
+                      <Text style={styles.tipTitle}>{p.guide.title}</Text>
+                      <Text style={styles.tipText}>{p.guide.description}</Text>
+                    </View>
+                  </View>
+
+                  {variants.length > 0 ? (
+                    variants.map((v) => (
+                      <View key={v._id || v.title} style={styles.variantBlock}>
+                        <Text style={styles.variantTitle}>
+                          {v.variantLabel || v.title}{v.ageNote ? ` · ${v.ageNote}` : ''}
+                        </Text>
+                        <StepList steps={v.steps} />
+                      </View>
+                    ))
+                  ) : (
+                    <View style={styles.variantBlock}>
+                      <StepList steps={p.guide.steps} />
+                    </View>
+                  )}
+                </View>
+                {idx < PROTOCOLS.length - 1 && <View style={styles.cardDivider} />}
+              </React.Fragment>
+            );
+          })}
+        </View>
+
+        {/* ══ DISCLAIMER ══ */}
+        <View style={styles.unifiedCard}>
+          <View style={styles.tipRow}>
+            <View style={styles.tipIcon}>
+              <Ionicons name="alert-circle" size={22} color="#f39c12" />
+            </View>
+            <View style={styles.tipBody}>
+              <Text style={styles.tipTitle}>Disclaimer</Text>
+              <Text style={styles.tipText}>
+                This app provides general first-aid guidance for informational purposes only and is not a medical substitute. Always <Text style={{ fontWeight: '700', color: '#c0392b' }}>call 911</Text> or your local emergency number.
+              </Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={{ height: 30 }} />
+        <View style={{ height: 30 }} />
+      </ScrollView>
 
       {/* ══ CONTACT PICKER (one Send button per contact) ══ */}
       <Modal visible={notifyVisible} transparent animationType="slide" onRequestClose={() => setNotifyVisible(false)}>
@@ -362,15 +370,16 @@ export default function EmergencyScreen() {
           </View>
         </View>
       </Modal>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f5f6f8' },
+  scroll: { flex: 1 },
   contentContainer: { paddingBottom: 20 },
 
-  appHeader: { backgroundColor: '#e74c3c', elevation: 6, shadowColor: '#c0392b', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 8 },
+  appHeader: { backgroundColor: '#e74c3c', elevation: 6, shadowColor: '#c0392b', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 8, zIndex: 10 },
   hdrInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, paddingTop: 24 },
   hdrTitle: { fontSize: 18, fontWeight: '900', color: '#fff', letterSpacing: 0.5 },
   hdrSub: { fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 1, fontStyle: 'italic' },

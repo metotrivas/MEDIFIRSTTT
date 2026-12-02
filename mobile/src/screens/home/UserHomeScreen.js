@@ -109,8 +109,7 @@ export default function UserHomeScreen({ navigation }) {
     }
   }, [dispatch, user?._id]);
 
-  // Refresh the contacts and the badge each time this screen is shown,
-  // so the subtitle and the dot stay correct after returning from other screens.
+  // Refresh the contacts and the badge each time this screen is shown.
   useFocusEffect(
     useCallback(() => {
       loadContacts();
@@ -207,56 +206,56 @@ export default function UserHomeScreen({ navigation }) {
   };
 
   return (
-    <>
+    <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent={true} />
 
+      {/* ══ HEADER (fixed, does not scroll) ══ */}
+      <SafeAreaView style={styles.appHeader}>
+        <View style={styles.hdrInner}>
+          <View style={styles.hdrBrand}>
+            <View style={styles.hdrLogoWrap}>
+              <Image
+                source={require('../../../assets/logo2.png')}
+                style={styles.hdrLogoImg}
+                resizeMode="contain"
+              />
+            </View>
+            <View>
+              <Text style={styles.hdrTitle}>MediFirst</Text>
+              <Text style={styles.hdrSub}>First Aid Assistant</Text>
+            </View>
+          </View>
+          <View style={styles.hdrRightGroup}>
+            <TouchableOpacity
+              style={styles.hdrIconBtn}
+              onPress={handleOpenNotifications}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="notifications-outline" size={32} color="#fff" />
+              {unreadCount > 0 && <View style={styles.hdrBadgeDot} />}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.hdrIconBtn}
+              onPress={handleLogout}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="log-out-outline" size={32} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        </View>
+        <View style={styles.hdrStrip}>
+          <Text style={styles.hdrStripText}>
+            {firstName ? `Welcome back, ${firstName}! Stay safe today.` : 'Welcome back! Stay safe today.'}
+          </Text>
+        </View>
+      </SafeAreaView>
+
+      {/* ══ SCROLLABLE CONTENT (only this part scrolls) ══ */}
       <ScrollView
-        style={styles.container}
+        style={{ flex: 1 }}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
       >
-        {/* ══ HEADER ══ */}
-        <SafeAreaView style={styles.appHeader}>
-          <View style={styles.hdrInner}>
-            <View style={styles.hdrBrand}>
-              <View style={styles.hdrLogoWrap}>
-                <Image
-                  source={require('../../../assets/logo2.png')}
-                  style={styles.hdrLogoImg}
-                  resizeMode="contain"
-                />
-              </View>
-              <View>
-                <Text style={styles.hdrTitle}>MediFirst</Text>
-                <Text style={styles.hdrSub}>First Aid Assistant</Text>
-              </View>
-            </View>
-            <View style={styles.hdrRightGroup}>
-              <TouchableOpacity
-                style={styles.hdrIconBtn}
-                onPress={handleOpenNotifications}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="notifications-outline" size={32} color="#fff" />
-                {unreadCount > 0 && <View style={styles.hdrBadgeDot} />}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.hdrIconBtn}
-                onPress={handleLogout}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="log-out-outline" size={32} color="#fff" />
-              </TouchableOpacity>
-            </View>
-          </View>
-          <View style={styles.hdrStrip}>
-            <Text style={styles.hdrStripText}>
-              {firstName ? `Welcome back, ${firstName}! Stay safe today.` : 'Welcome back! Stay safe today.'}
-            </Text>
-          </View>
-        </SafeAreaView>
-
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Emergency Tools</Text>
         </View>
@@ -385,7 +384,7 @@ export default function UserHomeScreen({ navigation }) {
           </View>
         </View>
       </Modal>
-    </>
+    </View>
   );
 }
 
@@ -406,7 +405,7 @@ const styles = StyleSheet.create({
   sheetCancel: { marginTop: 14, backgroundColor: '#f0f0f0', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   sheetCancelTxt: { fontSize: 15, fontWeight: '700', color: '#555' },
 
-  appHeader: { backgroundColor: '#e74c3c', elevation: 6, shadowColor: '#c0392b', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 10, paddingTop: 30, paddingBottom: 0 },
+  appHeader: { backgroundColor: '#e74c3c', elevation: 6, shadowColor: '#c0392b', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 10, paddingTop: 30, paddingBottom: 0, zIndex: 10 },
   hdrInner: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 40, paddingBottom: 9 },
   hdrBrand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   hdrLogoWrap: { position: 'relative' },

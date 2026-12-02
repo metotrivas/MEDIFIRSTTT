@@ -70,7 +70,7 @@ const request = async (method, endpoint, data = null, options = {}) => {
     return { data: responseData, status: response.status };
   } catch (error) {
     if (!error.response) {
-      error.response = { data: { message: `Cannot reach the server at ${SERVER_URL}. Check the address and that the backend is running.` } };
+            error.response = { data: { message: 'No internet connection. Please check your connection and try again.' } };
     }
     throw error;
   }

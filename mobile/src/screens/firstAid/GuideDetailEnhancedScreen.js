@@ -261,16 +261,20 @@ export default function GuideDetailScreen({ navigation, route }) {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalImage, setModalImage] = useState(null);
 
+  // The guide id already counted in this screen visit. Stops one visit from counting twice.
+  const countedGuideRef = useRef(null);
+
   useLayoutEffect(() => {
     navigation.setOptions({ headerShown: false });
   }, [navigation]);
 
-  // Counts one view of the guide each time it opens (CPR or Choking counts once, not per option).
+  // Counts one view per guide per visit. Runs only when the guide loads, never on step or option changes.
   useEffect(() => {
-    if (guide?._id) {
-      recordGuideView(guide);
-      reportEvent('guide_viewed');
-    }
+    const id = guide?._id;
+    if (!id || countedGuideRef.current === id) return;
+    countedGuideRef.current = id;
+    recordGuideView(guide);
+    reportEvent('guide_viewed');
   }, [guide?._id]);
 
   useEffect(() => {
@@ -285,7 +289,6 @@ export default function GuideDetailScreen({ navigation, route }) {
         }
       })();
       return () => { alive = false; };
-      
     }
     fetchGuide();
     return () => { alive = false; };

@@ -62,37 +62,37 @@ export default function GuestHomeScreen({ navigation }) {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent={true} />
 
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* ══ HEADER ══ */}
-        <View style={styles.appHeader}>
-          <View style={styles.hdrInner}>
-            <View style={styles.hdrBrand}>
-              <View style={styles.hdrLogoWrap}>
-                <Image source={require('../../../assets/logo2.png')} style={styles.hdrLogoImg} resizeMode="contain" />
-              </View>
-              <View>
-                <Text style={styles.hdrTitle}>MediFirst</Text>
-                <Text style={styles.hdrSub}>First Aid Assistant</Text>
-              </View>
+      {/* ══ HEADER (fixed, does not scroll) ══ */}
+      <View style={styles.appHeader}>
+        <View style={styles.hdrInner}>
+          <View style={styles.hdrBrand}>
+            <View style={styles.hdrLogoWrap}>
+              <Image source={require('../../../assets/logo2.png')} style={styles.hdrLogoImg} resizeMode="contain" />
             </View>
-
-            <View style={styles.hdrActions}>
-              <TouchableOpacity style={styles.hdrIconBtn} onPress={openAlerts} activeOpacity={0.85}>
-                <Ionicons name="notifications-outline" size={30} color="#fff" />
-                {unreadCount > 0 && <View style={styles.hdrBadgeDot} />}
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.hdrSignInBtn} onPress={handleLogIn} activeOpacity={0.7}>
-                <Ionicons name="log-in-outline" size={35} color="#fff" />
-              </TouchableOpacity>
+            <View>
+              <Text style={styles.hdrTitle}>MediFirst</Text>
+              <Text style={styles.hdrSub}>First Aid Assistant</Text>
             </View>
           </View>
-        </View>
 
+          <View style={styles.hdrActions}>
+            <TouchableOpacity style={styles.hdrIconBtn} onPress={openAlerts} activeOpacity={0.85}>
+              <Ionicons name="notifications-outline" size={30} color="#fff" />
+              {unreadCount > 0 && <View style={styles.hdrBadgeDot} />}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.hdrSignInBtn} onPress={handleLogIn} activeOpacity={0.7}>
+              <Ionicons name="log-in-outline" size={35} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+
+      {/* ══ SCROLLABLE CONTENT (only this part scrolls) ══ */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Emergency Tools */}
         <Animated.View style={{ opacity: fadeAnim, paddingHorizontal: 16, marginTop: 20, marginBottom: 4 }}>
           <Text style={styles.sectionTitle}>Emergency Tools</Text>
@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 10,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0,
+    zIndex: 10,
   },
   hdrInner: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 30, paddingBottom: 5 },
   hdrBrand: { flexDirection: 'row', alignItems: 'center', gap: 10 },

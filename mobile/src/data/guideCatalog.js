@@ -203,21 +203,39 @@ export const withBundledImages = (guide) => {
   const builtIn = findBuiltIn(guide);
   if (!builtIn || !isBuiltInCategory(guide)) return guide;
 
-  const source = guide.steps?.length ? guide.steps : builtIn.steps || [];
-  const steps = source.map((st, i) => ({
-    ...st,
-    image: toImageSource(st.image) ? st.image : builtIn.steps?.[i]?.image ?? null,
-  }));
+  // Keeps the saved picture links. Any step without one gets the app's bundled picture.
+  const fill = (steps, fallback = []) =>
+    (steps?.length ? steps : fallback).map((st, i) => ({
+      ...st,
+      image: toImageSource(st.image) ? st.image : fallback[i]?.image ?? null,
+    }));
 
-  return {
+  const base = {
     ...guide,
     _id: builtIn._id,
     title: builtIn.title,
     description: builtIn.description,
     severity: builtIn.severity,
     category: builtIn.category,
-    steps: builtIn.steps ? steps : undefined,
-    variants: builtIn.variants,
     isOfflineAvailable: true,
   };
+
+  // CPR and Choking: keep each option's saved steps, matched by option ID.
+  if (builtIn.variants) {
+    return {
+      ...base,
+      variants: builtIn.variants.map((bv) => {
+        const gv = (guide.variants || []).find((v) => v._id === bv._id);
+        return {
+          ...bv,
+          ...(gv || {}),
+          _id: bv._id,
+          steps: fill(gv?.steps, bv.steps),
+        };
+      }),
+    };
+  }
+
+  // Single guides (burns, bleeding, and so on).
+  return { ...base, steps: builtIn.steps ? fill(guide.steps, builtIn.steps) : undefined };
 };

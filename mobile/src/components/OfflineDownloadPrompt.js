@@ -8,7 +8,7 @@ import { getAllGuides } from '../api/firstAidApi';
 import { mergeWithCatalog } from '../data/guideMerge';
 import {
   downloadGuides, collectPictureUrls, missingUrls, estimateMB, pictureSourceHost,
-  isPromptDone, markPromptDone, visibleOnly,
+  isPromptDone, markPromptDone, visibleOnly, readSavedGuides,
 } from '../utils/offlineGuides';
 
 const { height: SCREEN_H } = Dimensions.get('window');
@@ -17,16 +17,22 @@ const MB = 1024 * 1024;
 
 const toMB = (bytes) => ((bytes || 0) / MB).toFixed(1);
 
+// Checks the pictures saved on the phone. Works offline, because it does not need the server.
+const checkSavedLocally = async () => {
+  const saved = (await readSavedGuides().catch(() => [])) || [];
+  const urls = collectPictureUrls(saved);
+  const missing = urls.length ? await missingUrls(urls) : [];
+  return { urls, missing };
+};
+
 // Bottom sheet for guests and registered users. The same component is used for both.
 // It shows only when pictures still need to be saved on the phone.
-// Once they are saved, it does not appear again. It comes back only when the admin adds new pictures.
 export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
   const [visible, setVisible] = useState(false);
   const [phase, setPhase] = useState('loading'); // 'loading' | 'ask' | 'downloading'
   const [rawList, setRawList] = useState([]);
   const [guideCount, setGuideCount] = useState(0);
   const [newPictures, setNewPictures] = useState(0);
-  const [totalPictures, setTotalPictures] = useState(0);
   const [sizeMB, setSizeMB] = useState(0);
   const [source, setSource] = useState('');
   const [loadFailed, setLoadFailed] = useState(false);
@@ -38,6 +44,13 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
   accountRef.current = accountKey;
   const runIdRef = useRef(0);
   const downloadingRef = useRef(false);
+
+  const showError = (msg, failed = true) => {
+    setLoadFailed(failed);
+    setErrorMsg(msg);
+    setVisible(true);
+    setPhase('ask');
+  };
 
   const check = async () => {
     if (downloadingRef.current) return;
@@ -58,14 +71,17 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
       if (stale()) return;
       const online = !!net?.isConnected && net.isInternetReachable !== false;
 
-      if (!online) {
-        // Offline: a user who already answered is not bothered. Others see the message.
+      // Offline, or the server could not be reached: use what is saved on the phone.
+      const useLocal = async (reason) => {
+        const local = await checkSavedLocally();
+        if (stale()) return;
+        if (local.missing.length === 0) return setVisible(false);
         if (done) return setVisible(false);
-        setLoadFailed(true);
-        setErrorMsg('No internet connection. Connect to Wi-Fi or mobile data, then tap Try again.');
-        setVisible(true);
-        setPhase('ask');
-        return;
+        showError(reason);
+      };
+
+      if (!online) {
+        return useLocal('No internet connection. Connect to Wi-Fi or mobile data, then tap Try again.');
       }
 
       let raw = [];
@@ -74,24 +90,17 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
         raw = (data?.guides || []).filter((g) => g && g.title);
       } catch (e) {
         if (stale()) return;
-        if (done) return setVisible(false);
         const status = e?.response?.status ? ` (HTTP ${e.response.status})` : '';
         const msg = e?.response?.data?.message || e?.message || 'Unknown error';
         console.log('Download prompt: could not load guides:', msg, status);
-        setLoadFailed(true);
-        setErrorMsg(`Could not reach the server${status}: ${msg}. Tap Try again.`);
-        setVisible(true);
-        setPhase('ask');
-        return;
+        return useLocal(`Could not reach the server${status}: ${msg}. Tap Try again.`);
       }
       if (stale()) return;
 
-      // Pictures come from the server copies. Hidden guides are never counted.
       const urls = collectPictureUrls(raw);
-      const missing = await missingUrls(urls);
+      const missing = urls.length ? await missingUrls(urls) : [];
       if (stale()) return;
 
-      // Nothing to save, or everything is already saved: the prompt stays hidden.
       if (urls.length === 0 || missing.length === 0) {
         setVisible(false);
         return;
@@ -103,7 +112,6 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
 
       setRawList(raw);
       setGuideCount(visibleCount);
-      setTotalPictures(urls.length);
       setNewPictures(missing.length);
       setSource(pictureSourceHost(urls));
       setSizeMB(mb);
@@ -112,10 +120,7 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
     } catch (e) {
       if (stale()) return;
       console.log('Download prompt check failed:', e?.message || e);
-      setLoadFailed(true);
-      setErrorMsg(`Something went wrong: ${e?.message || e}`);
-      setVisible(true);
-      setPhase('ask');
+      showError(`Something went wrong: ${e?.message || e}`);
     }
   };
 
@@ -128,7 +133,8 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
     return () => sub.remove();
   }, [accountKey]);
 
-  // "No thanks" hides the sheet for this session only. It comes back on the next app open.
+  // "No thanks" hides the sheet for this session only. It comes back on the next app open,
+  // unless every picture is already saved.
   const startDownload = async () => {
     if (loadFailed) {
       check();
@@ -235,8 +241,6 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
               </View>
             )}
 
-            {!!source && !loadFailed && <Text style={styles.sourceText}>Server: {source}</Text>}
-
             <TouchableOpacity style={styles.primaryBtn} onPress={startDownload} activeOpacity={0.85}>
               <Ionicons name={loadFailed ? 'refresh' : 'download-outline'} size={20} color="#fff" />
               <Text style={styles.primaryTxt}>{loadFailed ? 'Try again' : 'Download'}</Text>
@@ -254,7 +258,7 @@ export default function OfflineDownloadPrompt({ accountKey = 'guest' }) {
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'flex-end', zIndex: 50 },
   sheet: {
-    height: SCREEN_H * 0.56,
+    maxHeight: SCREEN_H * 0.40,
     backgroundColor: '#fff',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
@@ -265,20 +269,20 @@ const styles = StyleSheet.create({
     borderColor: '#f3d6d2',
     paddingHorizontal: 24,
     paddingTop: 12,
-    paddingBottom: 28,
+    paddingBottom: 20,
     elevation: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.18,
     shadowRadius: 12,
   },
-  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#e2e8f0', marginBottom: 16 },
+  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#e2e8f0', marginBottom: 12 },
   iconWrap: {
-    alignSelf: 'center', width: 60, height: 60, borderRadius: 30,
-    backgroundColor: '#fdecea', justifyContent: 'center', alignItems: 'center', marginBottom: 12,
+    alignSelf: 'center', width: 52, height: 52, borderRadius: 26,
+    backgroundColor: '#fdecea', justifyContent: 'center', alignItems: 'center', marginBottom: 8,
   },
-  title: { fontSize: 20, fontWeight: '900', color: '#0f172a', textAlign: 'center' },
-  body: { fontSize: 14, color: '#334155', textAlign: 'center', lineHeight: 20, marginTop: 8 },
+  title: { fontSize: 18, fontWeight: '900', color: '#0f172a', textAlign: 'center' },
+  body: { fontSize: 13, color: '#334155', textAlign: 'center', lineHeight: 18, marginTop: 6 },
 
   statRow: {
     flexDirection: 'row',
@@ -286,36 +290,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#f8fafc',
     borderRadius: 14,
-    paddingVertical: 14,
-    marginTop: 16,
+    paddingVertical: 10,
+    marginTop: 12,
     borderWidth: 1,
     borderColor: '#e2e8f0',
   },
   stat: { flex: 1, alignItems: 'center' },
-  statDivider: { width: 1, height: 36, backgroundColor: '#e2e8f0' },
-  statNum: { fontSize: 18, fontWeight: '900', color: RED },
+  statDivider: { width: 1, height: 32, backgroundColor: '#e2e8f0' },
+  statNum: { fontSize: 16, fontWeight: '900', color: RED },
   statLbl: { fontSize: 11, color: '#64748b', marginTop: 2, fontWeight: '600' },
 
   errorBox: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 14,
+    flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12,
     backgroundColor: '#fdecea', borderRadius: 10, padding: 10, borderLeftWidth: 4, borderLeftColor: RED,
   },
   errorText: { flex: 1, fontSize: 12, color: '#b91c1c', lineHeight: 17 },
-  sourceText: { fontSize: 11, color: '#94a3b8', textAlign: 'center', marginTop: 10 },
 
   primaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: RED, borderRadius: 14, paddingVertical: 16, marginTop: 16,
+    backgroundColor: RED, borderRadius: 14, paddingVertical: 14, marginTop: 12,
   },
   primaryTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
-  secondaryBtn: { alignItems: 'center', paddingVertical: 12, marginTop: 4 },
+  secondaryBtn: { alignItems: 'center', paddingVertical: 10, marginTop: 2 },
   secondaryTxt: { fontSize: 15, fontWeight: '700', color: '#64748b' },
 
-  progressBox: { marginTop: 18, paddingHorizontal: 4, alignItems: 'center' },
+  progressBox: { marginTop: 14, paddingHorizontal: 4, alignItems: 'center' },
   spinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   progressMB: { fontSize: 18, fontWeight: '900', color: '#0f172a' },
-  bar: { width: '100%', height: 12, borderRadius: 6, backgroundColor: '#f1f5f9', overflow: 'hidden', marginTop: 18 },
+  bar: { width: '100%', height: 12, borderRadius: 6, backgroundColor: '#f1f5f9', overflow: 'hidden', marginTop: 16 },
   barFill: { height: 12, backgroundColor: RED, borderRadius: 6 },
-  progressSub: { fontSize: 13, color: '#334155', fontWeight: '700', textAlign: 'center', marginTop: 10 },
-  progressHint: { fontSize: 12, color: '#64748b', textAlign: 'center', marginTop: 14, lineHeight: 17 },
+  progressSub: { fontSize: 13, color: '#334155', fontWeight: '700', textAlign: 'center', marginTop: 8 },
+  progressHint: { fontSize: 12, color: '#64748b', textAlign: 'center', marginTop: 12, lineHeight: 17 },
 });

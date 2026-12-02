@@ -15,7 +15,7 @@ export default function GuestEmergencyScreen({ navigation }) {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={RED} />
 
-      {/* Same header padding as the Emergency Center tab */}
+      {/* Header stays fixed at the top, outside the ScrollView */}
       <SafeAreaView style={styles.appHeader}>
         {Platform.OS === 'android' && <View style={{ height: StatusBar.currentHeight || 0 }} />}
         <View style={styles.hdrInner}>
@@ -30,7 +30,12 @@ export default function GuestEmergencyScreen({ navigation }) {
         </View>
       </SafeAreaView>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 30 }} showsVerticalScrollIndicator={false}>
+      {/* Only this part scrolls */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 30 }}
+        showsVerticalScrollIndicator={false}
+      >
         <GuestEmergencyCenter />
       </ScrollView>
     </View>
@@ -46,6 +51,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
+    zIndex: 10,
   },
   hdrInner: {
     flexDirection: 'row',
@@ -53,7 +59,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    paddingTop: 24,
+    paddingTop: 20,
   },
   hdrTextWrap: { flex: 1, margin: 7 },
   hdrTitle: { fontSize: 18, fontWeight: '900', color: '#fff', letterSpacing: 0.5 },

@@ -61,6 +61,11 @@ const timeAgo = (value) => {
   if (d === 1) return '1 day ago';
   return `${d} days ago`;
 };
+const formatDateTime = (value) => {
+  if (!value) return 'never';
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? 'never' : d.toLocaleString();
+};
 
 // ── Header ──
 const Header = ({ title, onBack }) => (
@@ -831,7 +836,7 @@ export function AdminUsers({ navigation }) {
                 iconColor="#8e44ad"
                 iconBg="transparent"
                 title={`${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email}
-                subtitle={`${u.email} · Last login: ${timeAgo(u.lastLogin)}`}
+                                subtitle={`${u.email} · Last login: ${formatDateTime(u.lastLogin)}`}
                 right={
                   <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
                     <View style={[scr.toggleBtn, st.on ? scr.toggleOn : scr.toggleOff]}>

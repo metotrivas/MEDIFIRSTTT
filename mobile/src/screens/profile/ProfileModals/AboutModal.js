@@ -16,19 +16,30 @@ const FEATURES = [
 const Heading = ({ children }) => (
   <Text style={{ fontSize: 15, fontWeight: '800', color: '#1a1a2e', marginTop: 22, marginBottom: 8 }}>{children}</Text>
 );
+
 const Body = ({ children }) => (
   <Text style={{ fontSize: 13, color: '#555', lineHeight: 20 }}>{children}</Text>
 );
 
 export default function AboutModal({ visible, onClose }) {
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
       <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
         <ModalHeader title="About MediFirst" onClose={onClose} />
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+        >
           <View style={{ alignItems: 'center', paddingVertical: 20 }}>
             <Text style={{ fontSize: 26, fontWeight: '900', color: '#1a1a2e' }}>MediFirst</Text>
-            <Text style={{ fontSize: 12, color: '#e74c3c', fontWeight: '700', marginTop: 4 }}>First Aid & Emergency Assistant</Text>
+            <Text style={{ fontSize: 12, color: '#e74c3c', fontWeight: '700', marginTop: 4 }}>
+              First Aid & Emergency Assistant
+            </Text>
             <Text style={{ fontSize: 11, color: '#bbb', marginTop: 4 }}>Version 1.0.0</Text>
           </View>
           <View style={{ height: 1, backgroundColor: '#f0f0f0' }} />
@@ -64,7 +75,9 @@ export default function AboutModal({ visible, onClose }) {
           <Heading>Developed by</Heading>
           <Body>Jammy Rivas, Eljei Nudalo, Kyle Olarte, and Paulo Serrado</Body>
 
-          <Text style={{ fontSize: 11, color: '#ccc', textAlign: 'center', marginTop: 28 }}>MediFirst v1.0.0 — © 2026 All rights reserved.</Text>
+          <Text style={{ fontSize: 11, color: '#ccc', textAlign: 'center', marginTop: 28 }}>
+            MediFirst v1.0.0 — © 2026 All rights reserved.
+          </Text>
         </ScrollView>
       </SafeAreaView>
     </Modal>

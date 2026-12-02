@@ -54,7 +54,7 @@ export default function App() {
       <Provider store={store}>
         <PersistGate
           loading={
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#e74c3c' }}>
               <ActivityIndicator size="large" color="#e74c3c" />
             </View>
           }
