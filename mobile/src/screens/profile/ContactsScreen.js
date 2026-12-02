@@ -330,7 +330,7 @@ export default function ContactsScreen() {
             {!showForm && contacts.length === 0 && (
               <View style={s.emptyState}>
                 <View style={[s.emptyIconBox, { backgroundColor: 'transparent' }]}>
-                  <Ionicons name="people-outline" size={40} color="#2980b9" />
+                  <Ionicons name="people-outline" size={45} color="#2980b9" />
                 </View>
                 <Text style={s.emptyTitle}>No Contacts Yet</Text>
                 <Text style={s.emptyDesc}>Add emergency contacts so responders can reach your family.</Text>

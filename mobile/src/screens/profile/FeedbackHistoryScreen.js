@@ -71,8 +71,8 @@ export default function FeedbackHistoryScreen() {
           </View>
         ) : (!Array.isArray(feedbacks) || feedbacks.length === 0) ? (
           <View style={s.emptyState}>
-            <View style={[s.emptyIconBox, { backgroundColor: '#fdecea' }]}>
-              <Ionicons name="chatbox-ellipses-outline" size={40} color="#e74c3c" />
+            <View style={[s.emptyIconBox, { backgroundColor: 'transparent' }]}>
+              <Ionicons name="chatbox-ellipses-outline" size={45} color="#e74c3c" />
             </View>
             <Text style={s.emptyTitle}>No Feedback Yet</Text>
             <Text style={s.emptyDesc}>When you send feedback or report concerns, they will appear here with their status.</Text>

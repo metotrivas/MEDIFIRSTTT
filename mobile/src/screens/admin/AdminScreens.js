@@ -1146,7 +1146,6 @@ export function AdminSettings({ navigation }) {
     <View style={scr.root}>
       <Header title="Global System Configurations" onBack={() => goBackSafe(navigation)} />
       <ScrollView contentContainerStyle={scr.pad}>
-        <Text style={scr.note}>Enable or disable the chatbot, first aid guides, and maintenance mode</Text>
         {visible.length === 0 ? (
           <Text style={scr.empty}>No system settings defined yet.</Text>
         ) : (

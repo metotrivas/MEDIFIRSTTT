@@ -226,9 +226,6 @@ export default function UserHomeScreen({ navigation }) {
                   style={styles.hdrLogoImg}
                   resizeMode="contain"
                 />
-                <View style={styles.hdrPulseDot}>
-                  <Ionicons name="pulse" size={7} color="#fff" />
-                </View>
               </View>
               <View>
                 <Text style={styles.hdrTitle}>MediFirst</Text>
@@ -414,7 +411,6 @@ const styles = StyleSheet.create({
   hdrBrand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   hdrLogoWrap: { position: 'relative' },
   hdrLogoImg: { width: 48, height: 48 },
-  hdrPulseDot: { position: 'absolute', bottom: -1, right: 3, width: 12, height: 12, borderRadius: 6, backgroundColor: '#27ae60', justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: '#e74c3c' },
   hdrTitle: { fontSize: 18, fontWeight: '900', color: '#fff', letterSpacing: 0.5, lineHeight: 20 },
   hdrSub: { fontSize: 13, color: 'rgba(255,255,255,0.75)', marginTop: 0, fontStyle: 'italic' },
   hdrIconBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center', position: 'relative' },

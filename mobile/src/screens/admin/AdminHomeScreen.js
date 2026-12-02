@@ -3,7 +3,7 @@ import {
   View,Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   RefreshControl, ActivityIndicator, Alert,StatusBar, Platform,
   SafeAreaView,
-  Modal,
+  Modal,Image,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
@@ -164,7 +164,7 @@ export default function AdminHomeScreen({ navigation }) {
         <View style={s.hdrTop}>
           <View style={s.hdrBrand}>
             <View style={s.avatar}>
-              <Ionicons name="shield-checkmark" size={20} color="#fff" />
+            <Image source={require('../../../assets/logo2-nobg.png')} style={s.logo} resizeMode="contain" />
             </View>
             <View>
               <View style={s.hdrTitleRow}>
@@ -485,8 +485,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 14,
   },
   hdrBrand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: {
-    width: 42, height: 42, borderRadius: 12, backgroundColor: '#e74c3c',
+    avatar: {
+    width: 42, height: 42,
     justifyContent: 'center', alignItems: 'center',
   },
   hdrTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -585,4 +585,6 @@ const s = StyleSheet.create({
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 6 },
   modalBtn: { flex: 1, paddingVertical: 13, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   modalBtnTxt: { color: '#fff', fontWeight: '800', fontSize: 13.5 },
+  logo: { width: 42, height: 42 },
+  
 });

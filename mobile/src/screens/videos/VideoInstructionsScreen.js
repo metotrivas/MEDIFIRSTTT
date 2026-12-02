@@ -11,24 +11,24 @@ import { useFocusEffect } from '@react-navigation/native';
 const { width } = Dimensions.get('window');
 
 const RED = '#e74c3c';
+const DARK = '#0f172a';
 const TEXT = '#1a1a2e';
 const MUTED = '#64748b';
 const BORDER = '#e2e8f0';
 const CARD_BG = '#ffffff';
-const PAGE_BG = '#f4f6f8';
+const PAGE_BG = '#f5f6f8';
 const CONTROLS_HIDE_MS = 3000;
 
 const VIDEOS = [
   { id: 1,  title: 'CPR Basics for Adults',         category: 'cpr',        duration: '3:45', videoUrl: require('../../../assets/videos/Adult.mp4'),     description: 'Learn the essential steps of performing CPR on adults in emergency situations.' },
   { id: 2,  title: 'CPR for Children',              category: 'cpr',        duration: '4:10', videoUrl: require('../../../assets/videos/chil.mp4'),      description: 'Step-by-step guide to performing CPR on children and infants safely and effectively.' },
-  { id: 3,  title: 'CPR for Baby',                  category: 'cpr',        duration: '2:41', videoUrl: require('../../../assets/videos/baby.mp4'),      description: 'Step-by-step demonstration of the Heimlich maneuver to help someone who is choking.' },
+  { id: 3,  title: 'CPR for Baby',                  category: 'cpr',        duration: '2:41', videoUrl: require('../../../assets/videos/baby.mp4'),      description: 'Step-by-step demonstration of CPR on a baby.' },
   { id: 4,  title: 'Heimlich Maneuver for Choking', category: 'choking',    duration: '2:41', videoUrl: require('../../../assets/videos/choking.mp4'),   description: 'Step-by-step demonstration of the Heimlich maneuver to help someone who is choking.' },
   { id: 5,  title: 'Treating Burns Properly',       category: 'burns',      duration: '1:30', videoUrl: require('../../../assets/videos/burns.mp4'),     description: 'Learn how to properly treat first, second, and third-degree burns.' },
   { id: 6,  title: 'Controlling Severe Bleeding',   category: 'bleeding',   duration: '4:27', videoUrl: require('../../../assets/videos/bleeding.mp4'),  description: 'Techniques for applying pressure and controlling severe bleeding in emergency situations.' },
   { id: 7,  title: 'Fracture Immobilization',       category: 'fractures',  duration: '2:52', videoUrl: require('../../../assets/videos/fractures.mp4'), description: 'How to properly immobilize a fractured bone using splints and available materials.' },
   { id: 8,  title: 'Seizure Guidelines',            category: 'seizures',   duration: '2:35', videoUrl: require('../../../assets/videos/seizures.mp4'),  description: 'Learn how to safely assist someone experiencing a seizure.' },
   { id: 9,  title: 'Stroke Recognition',            category: 'stroke',     duration: '3:15', videoUrl: require('../../../assets/videos/stroke.mp4'),    description: 'Recognize the signs of a stroke and learn how to respond quickly.' },
-  
 ];
 
 const formatTime = (sec) => {
@@ -195,15 +195,16 @@ function VideoPlayer({ selectedVideo, onClose }) {
 
   return (
     <View style={vS.root}>
-      {/* ── TOP BAR (outside the video) ── */}
+      {/* Header: same red header and back arrow on the left as the other screens */}
       <View style={vS.topBar}>
-        <TouchableOpacity onPress={onClose} style={vS.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} activeOpacity={0.8}>
+        <TouchableOpacity onPress={onClose} style={vS.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} activeOpacity={0.7}>
           <Ionicons name="chevron-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={vS.topTitle} numberOfLines={1}>{selectedVideo.title}</Text>
+        <View style={{ width: 24 }} />
       </View>
 
-      {/* ── VIDEO ── */}
+      {/* Video */}
       <View style={vS.videoBox}>
         <VideoView
           player={player}
@@ -224,7 +225,7 @@ function VideoPlayer({ selectedVideo, onClose }) {
                   style={vS.playBtn}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name={isEnded ? 'refresh' : isPlaying ? 'pause' : 'play'} size={28} color="#fff" />
+                  <Ionicons name={isEnded ? 'refresh' : isPlaying ? 'pause' : 'play'} size={26} color="#fff" />
                 </TouchableOpacity>
               </View>
 
@@ -246,9 +247,9 @@ function VideoPlayer({ selectedVideo, onClose }) {
         )}
       </View>
 
-      {/* ── INFO ── */}
-      <ScrollView style={vS.infoScroll} showsVerticalScrollIndicator={false}>
-        <View style={vS.infoBox}>
+      {/* Info */}
+      <ScrollView style={vS.infoScroll} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+        <View style={vS.infoCard}>
           <Text style={vS.infoTitle}>{selectedVideo.title}</Text>
 
           <View style={vS.durationRow}>
@@ -260,7 +261,7 @@ function VideoPlayer({ selectedVideo, onClose }) {
 
           <View style={vS.divider} />
 
-          <Text style={vS.descLabel}>About this video</Text>
+          <Text style={vS.descLabel}>ABOUT THIS VIDEO</Text>
           <Text style={vS.descText}>{selectedVideo.description}</Text>
         </View>
       </ScrollView>
@@ -270,19 +271,24 @@ function VideoPlayer({ selectedVideo, onClose }) {
 
 // ── Player Styles ─────────────────────────────────────────────────────────────
 const vS = StyleSheet.create({
-  root:     { flex: 1, backgroundColor: '#ffffff' },
+  root: { flex: 1, backgroundColor: PAGE_BG },
 
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: RED,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: (StatusBar.currentHeight || 24) + 10,
-    paddingBottom: 12,
-    gap: 12,
+    paddingBottom: 14,
+    elevation: 6,
+    shadowColor: '#c0392b',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
   },
-  backBtn:  { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  topTitle: { flex: 1, color: '#fff', fontSize: 16, fontWeight: '800' },
+  backBtn:  { width: 24, height: 24, justifyContent: 'center', alignItems: 'center' },
+  topTitle: { flex: 1, color: '#fff', fontSize: 16, fontWeight: '800', textAlign: 'center', marginHorizontal: 8 },
 
   videoBox: { width, backgroundColor: '#000' },
   video:    { width, height: width * 9 / 16 },
@@ -291,7 +297,7 @@ const vS = StyleSheet.create({
   controlsWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'space-between' },
 
   centerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  playBtn:   { width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
+  playBtn:   { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
 
   bottomBar:    { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 12, gap: 8 },
   timeText:     { color: '#fff', fontSize: 12, fontWeight: '600', minWidth: 36 },
@@ -300,15 +306,16 @@ const vS = StyleSheet.create({
   loadingOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.6)' },
   loadingText:    { color: '#fff', fontSize: 13, fontWeight: '600' },
 
-  infoScroll:   { flex: 1, backgroundColor: '#fff' },
-  infoBox:      { padding: 16 },
-  catText:      { fontSize: 11, fontWeight: '800', color: RED, letterSpacing: 0.8, marginBottom: 6 },
-  infoTitle:    { fontSize: 18, fontWeight: '800', color: TEXT, marginBottom: 8, lineHeight: 24 },
+  infoScroll: { flex: 1 },
+  infoCard: {
+    backgroundColor: CARD_BG, borderRadius: 16, borderWidth: 1, borderColor: BORDER, padding: 16,
+  },
+  infoTitle:    { fontSize: 17, fontWeight: '800', color: DARK, marginBottom: 8, lineHeight: 23 },
   durationRow:  { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 14 },
   durationText: { fontSize: 13, color: MUTED },
   divider:      { height: 1, backgroundColor: '#f1f5f9', marginBottom: 14 },
-  descLabel:    { fontSize: 12, fontWeight: '800', color: RED, marginBottom: 6, letterSpacing: 0.5 },
-  descText:     { fontSize: 14, color: '#475569', lineHeight: 21 },
+  descLabel:    { fontSize: 11, fontWeight: '700', color: '#64748b', letterSpacing: 1, marginBottom: 6 },
+  descText:     { fontSize: 14, color: '#334155', lineHeight: 21 },
 });
 
 // ── Main Screen ───────────────────────────────────────────────────────────────
@@ -337,34 +344,33 @@ export default function VideoInstructionsScreen({ route, navigation }) {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBackBtn}>
+      {/* Header: red, back arrow on the left, title centered */}
+      <View style={styles.header}>
+        {Platform.OS === 'android' && <View style={{ height: StatusBar.currentHeight || 0 }} />}
+        <View style={styles.hdrRow}>
+          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={10} activeOpacity={0.7}>
             <Ionicons name="chevron-back" size={24} color="#fff" />
           </TouchableOpacity>
-          <View style={{ flex: 1, marginLeft: 10 }}>
-            <Text style={styles.headerTitle}>First Aid Videos</Text>
-            <Text style={styles.headerSub}>{VIDEOS.length} videos available</Text>
+          <View style={styles.hdrTextWrap}>
+            <Text style={styles.hdrTitle}>First Aid Videos</Text>
+            <Text style={styles.hdrSub}>{VIDEOS.length} videos available</Text>
           </View>
+          <View style={{ width: 24 }} />
         </View>
+      </View>
 
-        <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>Learn first aid with videos</Text>
-          <Text style={styles.sectionSub}>Tap any video to start watching</Text>
-        </View>
+      <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+        <Text style={styles.sectionLabel}>LEARN FIRST AID WITH VIDEOS</Text>
 
-        <View style={{ gap: 12, paddingHorizontal: 16 }}>
-          {VIDEOS.map((video) => (
-            <TouchableOpacity
-              key={video.id}
-              style={[styles.card, { marginHorizontal: 0, padding: 16 }]}
-              onPress={() => setSelectedVideo(video)}
-              activeOpacity={0.75}
-            >
-              <View style={styles.row}>
-                <View style={styles.videoIconContainer}>
-                  <Ionicons name="play-circle" size={22} color="#0f172a" />
-                </View>
+        <View style={styles.cardGroup}>
+          {VIDEOS.map((video, idx) => (
+            <React.Fragment key={video.id}>
+              <TouchableOpacity
+                style={styles.row}
+                onPress={() => setSelectedVideo(video)}
+                activeOpacity={0.75}
+              >
+                <Ionicons name="play-circle" size={22} color={DARK} style={styles.rowIcon} />
                 <View style={styles.rowText}>
                   <Text style={styles.cardTitle} numberOfLines={2}>{video.title}</Text>
                   <Text style={styles.cardDesc} numberOfLines={2}>{video.description}</Text>
@@ -374,8 +380,9 @@ export default function VideoInstructionsScreen({ route, navigation }) {
                   </View>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+              {idx < VIDEOS.length - 1 && <View style={styles.divider} />}
+            </React.Fragment>
           ))}
         </View>
 
@@ -392,56 +399,44 @@ export default function VideoInstructionsScreen({ route, navigation }) {
 // ── List Styles ───────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: PAGE_BG },
-  list:      { paddingBottom: 16 },
+  list:      { paddingBottom: 24 },
 
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: RED,
+    elevation: 6,
+    shadowColor: '#c0392b',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    paddingBottom: 16,
     paddingHorizontal: 16,
-    paddingTop: 73,
-    paddingBottom: 14,
   },
-  headerTitle:    { fontSize: 18, fontWeight: '900', color: '#fff' },
-  headerSub:      { fontSize: 11, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
-  headerBackBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
+  hdrRow:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16 },
+  hdrTextWrap:{ flex: 1, alignItems: 'flex-start', marginLeft: 12 },
+  hdrTitle:   { fontSize: 18, fontWeight: '900', color: '#fff', letterSpacing: 0.5 },
+  hdrSub:     { fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2, fontStyle: 'italic' },
 
-  sectionRow:   { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8 },
-  sectionTitle: { fontSize: 13, fontWeight: '800', color: '#0f172a', letterSpacing: 0.5 },
-  sectionSub:   { fontSize: 12, color: MUTED, marginTop: 4 },
+  sectionLabel: { fontSize: 11, fontWeight: '700', color: '#64748b', letterSpacing: 1, marginLeft: 20, marginTop: 20, marginBottom: 8 },
 
-  videoIconContainer: {
-    width: 36,
-    height: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-
-  card: {
+  cardGroup: {
+    marginHorizontal: 16,
     backgroundColor: CARD_BG,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDER,
-    marginHorizontal: 16,
-    paddingHorizontal: 12,
     overflow: 'hidden',
-    shadowColor: '#0f172a',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 2,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-  },
-  divider: { height: 1, backgroundColor: '#f1f5f9' },
-  rowText: { flex: 1, paddingRight: 8 },
-  catText: { fontSize: 10, fontWeight: '800', color: RED, letterSpacing: 0.8, marginBottom: 4 },
-  cardTitle: { fontSize: 14, fontWeight: '700', color: TEXT, marginBottom: 3, lineHeight: 19 },
-  cardDesc:  { fontSize: 12, color: MUTED, lineHeight: 17 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, gap: 14 },
+  rowIcon: { width: 24 },
+  rowText: { flex: 1 },
+  divider: { height: 1, backgroundColor: '#f1f5f9', marginHorizontal: 16 },
+  cardTitle: { fontSize: 15, fontWeight: '800', color: DARK, marginBottom: 3, lineHeight: 20 },
+  cardDesc:  { fontSize: 12.5, color: MUTED, lineHeight: 17 },
   durationRow:  { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
   durationText: { fontSize: 11, color: MUTED },
 
