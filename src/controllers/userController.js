@@ -168,3 +168,15 @@ exports.updateEmergencyContact = async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' });
   }
 };
+exports.registerPushToken = async (req, res) => {
+  try {
+    const { token } = req.body;
+    if (!token || !/^Expo(nent)?PushToken\[.+\]$/.test(token)) {
+      return res.status(400).json({ success: false, message: 'Invalid push token.' });
+    }
+    await User.findByIdAndUpdate(req.userId, { $addToSet: { pushTokens: token } });
+    res.json({ success: true });
+  } catch (e) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};

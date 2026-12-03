@@ -208,12 +208,14 @@ exports.verifyRegisterOtp = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email already registered.' });
     }
 
-    const user = await User.create({
+      const user = await User.create({
       firstName,
       lastName,
-      email: trimmedEmail,
+      email: email.toLowerCase(),
       password,
+      phoneNumber,
       authProvider: 'local',
+      lastLogin: new Date(),
     });
 
     // Clean up pending entry
@@ -275,6 +277,7 @@ exports.register = async (req, res) => {
       password,
       phoneNumber,
       authProvider: 'local',
+      lastLogin: new Date(),
     });
 
     const token = generateToken(user);
@@ -394,6 +397,10 @@ exports.getMe = async (req, res) => {
     if (!user) {
       return res.status(401).json({ success: false, message: 'Account no longer exists. Please login again.' });
     }
+
+    // Opening the app with a saved session counts as signing in, so record the time.
+    user.lastLogin = new Date();
+    await user.save({ validateBeforeSave: false });
 
     return res.json({
       success: true,

@@ -1,7 +1,3 @@
-// Deletes documents only. Collections, indexes, and the database stay in place.
-// Usage:
-//   node scripts/clearRecords.js all
-//   node scripts/clearRecords.js users reports
 require('dotenv').config();
 const mongoose = require('mongoose');
 const readline = require('readline');

@@ -33,7 +33,7 @@ For first-aid questions about other topics, you may give general, cautious first
 5. Do not present guesses as medical facts.
 6. Do not guarantee that a first-aid action will save someone's life or guarantee a medical outcome.
 7. Use simple, understandable language.
-8. If the user asks what source or reference the app uses, answer that the app's guides are the source.
+8. If the user asks what source or reference the app uses, say that the MediFirst first-aid guides are based on resources from the Global First Aid Reference Centre (GFARC), an IFRC Centre of Excellence. Do not write website links yourself. The app adds the exact reference links after your answer.
 9. If the user asks which AI model you use, do not say it.
 
 [EMERGENCY PRIORITY]
@@ -112,8 +112,94 @@ Be calm, respectful, and practical. Prioritize human safety over completeness. W
 const GROQ_URL = process.env.GROQ_URL || 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
+// Mirrors the Sources & References screen in the mobile app.
+// Keep this list in sync with SourcesScreen.js when you add or change a source.
+const REFERENCE_SOURCES = [
+  {
+    category: 'CPR & Cardiac Arrest',
+    keywords: ['cpr', 'cardiopulmonary', 'resuscitation', 'cardiac arrest', 'no pulse', 'not breathing'],
+    title: 'How to Perform CPR on an Adult, Child, Baby',
+    url: 'https://www.globalfirstaidcentre.org/cardiopulmonary-resuscitation/',
+  },
+  {
+    category: 'Choking',
+    keywords: ['choking', 'choke', 'airway obstruction', 'heimlich'],
+    title: 'How to Help a Choking Victim',
+    url: 'https://www.globalfirstaidcentre.org/foreign-body-airway-obstruction/',
+  },
+  {
+    category: 'Burns & Wounds',
+    keywords: ['burn', 'burns', 'scald'],
+    title: 'How to Treat a Burn',
+    url: 'https://www.globalfirstaidcentre.org/burns/',
+  },
+  {
+    category: 'Bleeding & Wounds',
+    keywords: ['bleed', 'bleeding', 'cut', 'wound'],
+    title: 'How to Stop a Cut from Bleeding',
+    url: 'https://www.globalfirstaidcentre.org/severe-bleeding/',
+  },
+  {
+    category: 'Fractures & Broken Bones',
+    keywords: ['fracture', 'broken bone', 'broken', 'sprain'],
+    title: 'How to Treat a Broken Foot',
+    url: 'https://www.globalfirstaidcentre.org/fractures-sprains-and-strains/',
+  },
+  {
+    category: 'Seizures',
+    keywords: ['seizure', 'seizures', 'convulsion'],
+    title: 'How to Help Someone Having a Seizure',
+    url: 'https://www.globalfirstaidcentre.org/seizures/',
+  },
+  {
+    category: 'Stroke',
+    keywords: ['stroke', 'slurred', 'face drooping'],
+    title: 'How to Recognize a Stroke',
+    url: 'https://www.globalfirstaidcentre.org/stroke/',
+  },
+];
+
+const GFARC_NAME = 'Global First Aid Reference Centre (GFARC), an IFRC Centre of Excellence';
+
+// True when the user is asking where the information comes from.
+const isSourceQuestion = (text) =>
+  /\b(source|sources|reference|references|citation|cite|where did you get|where do you get|based on)\b/i.test(text);
+
+// Finds the reference entries that match a topic in the question or answer text.
+const findReferencesFor = (text) => {
+  const lower = String(text || '').toLowerCase();
+  return REFERENCE_SOURCES.filter((r) => r.keywords.some((k) => lower.includes(k)));
+};
+
+// Adds a plain-text Sources block. Links come from the list above, never from the AI.
+const appendSources = (answer, refs) => {
+  if (!refs.length) return answer;
+  const lines = refs.map((r, i) => `${i + 1}. ${r.title}\n${r.url}`).join('\n');
+  return `${answer}\n\nSources:\n${lines}`;
+};
+
+// Removes the guide's own "Source: the ... guide" line, so only the GFARC references are shown.
+const stripGuideSourceLine = (text) =>
+  text
+    .split('\n')
+    .filter((line) => !line.startsWith('Source: the "'))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trimEnd();
+
+// Answer for "where did you get this?" questions. Built by the server, not the AI.
+const buildSourceAnswer = () => {
+  const lines = REFERENCE_SOURCES.map((r, i) => `${i + 1}. ${r.title}\n${r.url}`).join('\n');
+  return (
+    `The MediFirst first-aid guides are based on resources from the ${GFARC_NAME}. ` +
+    `These references describe recommended first-aid procedures for different emergencies.\n\n` +
+    `Reference sources:\n${lines}\n\n` +
+    `These materials are for education and do not replace professional medical care or certified first-aid training.`
+  );
+};
+
 // POST /api/ai/chat
-// Order: admin responses, then the MediFirst guides, then Groq for everything else.
+// Order: admin responses, source questions, MediFirst guides, then Groq for everything else.
 exports.chat = async (req, res) => {
   try {
     const chatSetting = await SystemSetting.findOne({ settingKey: 'enable_chatbot' }).lean();
@@ -137,17 +223,28 @@ exports.chat = async (req, res) => {
       return res.json({ success: true, answer: withDisclaimer(adminMatch.answer), source: 'admin' });
     }
 
-    // 2. The 7 MediFirst guides. Same text as the guide screen, no AI call.
-    const guideMatch = findGuideForQuestion(question);
-    if (guideMatch) {
+    // 2. "Where did you get this?" questions get the fixed reference answer.
+    if (isSourceQuestion(question)) {
       return res.json({
         success: true,
-        answer: withDisclaimer(buildGuideAnswer(guideMatch, question)),
+        answer: buildSourceAnswer(),
+        source: 'sources',
+      });
+    }
+
+    // 3. The 7 MediFirst guides. Same text as the guide screen, no AI call.
+    const guideMatch = findGuideForQuestion(question);
+    if (guideMatch) {
+      const guideText = stripGuideSourceLine(buildGuideAnswer(guideMatch, question));
+      const refs = findReferencesFor(`${question} ${guideText}`);
+      return res.json({
+        success: true,
+        answer: withDisclaimer(appendSources(guideText, refs)),
         source: 'guide',
       });
     }
 
-    // 3. Everything else goes to Groq.
+    // 4. Everything else goes to Groq.
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       return res.status(500).json({
@@ -196,10 +293,15 @@ exports.chat = async (req, res) => {
       return res.status(502).json({ success: false, message: 'AI returned an empty response.' });
     }
 
-    // Label answers that are not from the MediFirst guides.
+    // Only cite references when the topic matches one of them.
+    const refs = findReferencesFor(`${question} ${aiAnswer}`);
     const labelled = `${aiAnswer}\n\nNote: this is general AI information, not one of the MediFirst guides.`;
 
-    return res.json({ success: true, answer: withDisclaimer(labelled), source: 'ai' });
+    return res.json({
+      success: true,
+      answer: withDisclaimer(appendSources(labelled, refs)),
+      source: 'ai',
+    });
   } catch (error) {
     console.error('AI chat error:', error);
     return res.status(500).json({ success: false, message: 'Server error while contacting the AI.' });

@@ -1,9 +1,7 @@
 // Seeds the 7 built-in guides on the server with the pictures from the app's assets folder.
-// Run from the backend folder in Command Prompt:
-//   set MONGODB_URI=your_atlas_connection_string
-//   set API_URL=https://medifirst-app-production.up.railway.app
-//   set ADMIN_EMAIL=your_admin_email
-//   set ADMIN_PASSWORD=your_admin_password
+// Run from the backend folder in Command Prompt (MONGODB_URI, ADMIN_EMAIL and ADMIN_PASSWORD
+// are read from backend\.env):
+//   set API_URL=https://medifirsttt-production.up.railway.app
 //   set IMAGES_DIR=C:\Users\Admin\Desktop\Medifirst\mobile\assets\guides
 //   node scripts/seedBuiltInGuides.js
 require('dotenv').config();
@@ -97,15 +95,24 @@ const buildSteps = async (token, spec, rows) => {
 };
 
 // Saves one guide. Built-in copies are tagged "builtin", and variants also get their key (adult, child, ...).
+// Matches the exact tag set, so each CPR and Choking option stays a separate record.
 const save = async ({ title, category, severity, description, tagKey, steps }) => {
   const tags = ['builtin'];
   if (tagKey) tags.push(tagKey);
 
-  await FirstAidGuide.findOneAndUpdate(
-    { category, tags: { $all: tags } },
-    { title, category, severity, description, steps, tags, isOfflineAvailable: true },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
-  );
+  const data = { title, category, severity, description, steps, tags, isOfflineAvailable: true };
+
+  const existing = await FirstAidGuide.findOne({
+    category,
+    tags: { $all: tags, $size: tags.length },
+  });
+
+  if (existing) {
+    Object.assign(existing, data);
+    await existing.save();
+  } else {
+    await FirstAidGuide.create(data);
+  }
   console.log(`Saved: ${title} (${steps.length} steps)`);
 };
 

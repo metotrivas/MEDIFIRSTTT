@@ -1,8 +1,11 @@
 const Notification = require('../models/Notification');
+const User = require('../models/User');
 const { recordActivity } = require('./activityLogController');
 const { logSystemEvent } = require('../utils/systemLogger');
 const { deviceOf, actorOf } = require('../utils/requestDevice');
-// GET /api/user/notifications  → current user's notifications (+ active broadcasts)
+const { sendPushToTokens } = require('../utils/pushService');
+
+// GET /api/user/notifications → current user's notifications (+ active broadcasts)
 exports.getMyNotifications = async (req, res) => {
   try {
     const list = await Notification.find({
@@ -16,7 +19,7 @@ exports.getMyNotifications = async (req, res) => {
   }
 };
 
-// DELETE /api/user/notifications/:id  → user removes a broadcast from their own view
+// DELETE /api/user/notifications/:id → user removes a broadcast from their own view
 exports.deleteMyNotification = async (req, res) => {
   try {
     const n = await Notification.findById(req.params.id);
@@ -32,7 +35,7 @@ exports.deleteMyNotification = async (req, res) => {
   }
 };
 
-// GET /api/notifications/public  → active admin broadcasts (no login required, guests included)
+// GET /api/notifications/public → active admin broadcasts (no login required, guests included)
 exports.getPublicNotifications = async (req, res) => {
   try {
     const list = await Notification.find({ isActive: true, recipient: null })
@@ -47,7 +50,7 @@ exports.getPublicNotifications = async (req, res) => {
   }
 };
 
-// POST /api/admin/notifications  → admin creates (broadcast if no recipient)
+// POST /api/admin/notifications → admin creates (broadcast if no recipient)
 exports.createNotification = async (req, res) => {
   try {
     const { title, message, type, recipient } = req.body;
@@ -63,6 +66,25 @@ exports.createNotification = async (req, res) => {
       createdBy: req.userId,
     });
 
+    // Send the phone push in the background so the admin response is not delayed.
+    // Any failure here is logged and never breaks the request.
+    (async () => {
+      try {
+        const query = recipient
+          ? { _id: recipient }
+          : { pushTokens: { $exists: true, $ne: [] } };
+        const users = await User.find(query, 'pushTokens');
+        const tokens = users.flatMap((u) => u.pushTokens || []);
+        await sendPushToTokens(tokens, {
+          title,
+          body: message,
+          data: { notificationId: String(notif._id), type: notif.type },
+        });
+      } catch (err) {
+        console.log('Push dispatch failed:', err.message);
+      }
+    })();
+
     await recordActivity({
       action: 'notification_sent',
       category: 'emergency',
@@ -72,7 +94,7 @@ exports.createNotification = async (req, res) => {
     });
 
     // Broadcast log (shows under System Logs → Broadcast)
-        await logSystemEvent(req, {
+    await logSystemEvent(req, {
       type: 'broadcast',
       action: 'notification_sent',
       description: `Broadcast "${notif.title}" sent (${notif.type})`,
@@ -87,19 +109,19 @@ exports.createNotification = async (req, res) => {
   }
 };
 
-// GET /api/admin/notifications  → list all broadcasts (admin management view)
+// GET /api/admin/notifications → list all broadcasts (admin management view)
 exports.getAdminNotifications = async (req, res) => {
   try {
-    const list = await Notification.find({ recipient: null })
+    const list = await Notification.find({})
       .sort({ createdAt: -1 })
-      .limit(100);
+      .limit(200);
     res.json({ success: true, count: list.length, notifications: list });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Server error', error: e.message });
   }
 };
 
-// DELETE /api/admin/notifications/:id  → admin removes
+// DELETE /api/admin/notifications/:id → admin deletes a broadcast
 exports.deleteNotification = async (req, res) => {
   try {
     const n = await Notification.findByIdAndDelete(req.params.id);
