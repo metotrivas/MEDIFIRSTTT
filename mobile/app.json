@@ -29,6 +29,13 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/logo2-nobg.png",
+          "color": "#e74c3c"
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
@@ -39,11 +46,11 @@
     ],
     "android": {
       "package": "com.medifirst.app",
-      "versionCode": 1,
+      "versionCode": 6,
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-foreground.png",
@@ -57,7 +64,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "5aba7a36-cc62-4018-bd73-50bf19e599d7"
+        "projectId": "c319c309-f2b5-44ce-9f53-4d63591209bc"
       }
     },
     "owner": "jammyrivas2026"

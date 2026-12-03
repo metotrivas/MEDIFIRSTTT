@@ -2,19 +2,36 @@ import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   Alert, KeyboardAvoidingView, Platform, ActivityIndicator, ScrollView,
-  Linking,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
 import { login, clearError, setGuestMode } from '../../store/authSlice';
+import api from '../../api/axiosConfig';
+
+// Saves this phone's push token on the server so admin broadcasts can reach it.
+// Failures are ignored, so a notification problem never blocks sign-in.
+const registerPushToken = async () => {
+  try {
+    const { status } = await Notifications.requestPermissionsAsync();
+    if (status !== 'granted') return;
+    const { data: token } = await Notifications.getExpoPushTokenAsync({
+      projectId: 'c319c309-f2b5-44ce-9f53-4d63591209bc',
+    });
+    await api.post('/user/push-token', { token });
+    console.log('Push token saved:', token);
+  } catch (e) {
+    console.log('Push token failed:', e?.message || e);
+  }
+};
 
 export default function LoginScreen({ navigation }) {
-  const [email, setEmail]               = useState('');
-  const [password, setPassword]         = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const dispatch           = useDispatch();
+  const dispatch = useDispatch();
   const { loading, error } = useSelector((state) => state.auth);
 
   // Device name only (for example "SM-A546E"). Sent with the login request
@@ -32,20 +49,10 @@ export default function LoginScreen({ navigation }) {
       await dispatch(
         login({ email: email.trim(), password, device: deviceInfo })
       ).unwrap();
+      registerPushToken();
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || err || 'Invalid credentials.';
       Alert.alert('Login Failed', msg);
-    }
-  };
-
-  const openMailApp = async () => {
-    const gmailUrl = 'googlegmail://';
-    try {
-      const canOpen = await Linking.canOpenURL(gmailUrl);
-      if (canOpen) await Linking.openURL(gmailUrl);
-      else await Linking.openURL('mailto:');
-    } catch {
-      Linking.openURL('mailto:');
     }
   };
 

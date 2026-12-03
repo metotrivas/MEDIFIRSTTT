@@ -7,6 +7,9 @@ const authMiddleware = require('../middlewares/authMiddleware');
 
 router.use(authMiddleware);
 
+// Push notification token (saved when the app registers or logs in)
+router.post('/push-token', userController.registerPushToken);
+
 router.get('/profile', userController.getProfile);
 router.put('/profile', userController.updateProfile);
 router.put('/password', userController.changePassword);

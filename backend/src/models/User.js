@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: [true, 'Password is required'], minlength: 6, select: false },
   phoneNumber: { type: String, trim: true },
   profileImage: { type: String, default: null },
-  role: { type: String, enum: ['guest', 'user', 'admin'], default: 'user' },   // ← ADDED
+  role: { type: String, enum: ['guest', 'user', 'admin'], default: 'user' },
   medicalProfile: {
     bloodType: { type: String, enum: ['A+','A-','B+','B-','O+','O-','AB+','AB-','Unknown'], default: 'Unknown' },
     allergies: [String],
@@ -24,6 +24,7 @@ const userSchema = new mongoose.Schema({
   }],
   isActive: { type: Boolean, default: true },
   lastLogin: { type: Date, default: null },
+  pushTokens: { type: [String], default: [] },
   resetPasswordToken:   { type: String,  default: undefined },
   resetPasswordExpires: { type: Date,    default: undefined },
   resetCode:            { type: String,  default: undefined },

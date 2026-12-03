@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, Modal, SafeAreaView } from 'react-native';
+import { View, Text, ScrollView, Modal, SafeAreaView, Platform, StatusBar } from 'react-native';
 import ModalHeader from './ModalHeader';
 
 const SECTIONS = [
@@ -40,37 +40,33 @@ const SECTIONS = [
 export default function PrivacyModal({ visible, onClose }) {
   return (
     <Modal
-  visible={visible}
-  animationType="slide"
-  transparent={false}
-  statusBarTranslucent
-  onRequestClose={onClose}
->
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-    <View style={{ flex: 1 }}>
-      <ModalHeader title="Privacy Policy" onClose={onClose} />
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 40 }}
-        showsVerticalScrollIndicator
-        nestedScrollEnabled
-      >
-        {/* existing content stays the same */}
+      visible={visible}
+      animationType="slide"
+      transparent={false}
+      statusBarTranslucent
+      onRequestClose={onClose}
+    >
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#fff', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0 }}>
+        <View style={{ flex: 1 }}>
+          <ModalHeader title="Privacy Policy" onClose={onClose} />
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 40 }}
+            showsVerticalScrollIndicator
+            nestedScrollEnabled
+          >
+            {SECTIONS.map((s, i) => (
+              <View key={i} style={{ marginBottom: 22 }}>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#1a1a2e', marginBottom: 6 }}>
+                  {s.h}
+                </Text>
+                <Text style={{ fontSize: 13, color: '#666', lineHeight: 21 }}>
+                  {s.t}
+                </Text>
+              </View>
+            ))}
           </ScrollView>
         </View>
-        <SafeAreaView>
-        </Modal>
-          {SECTIONS.map((s, i) => (
-            <View key={i} style={{ marginBottom: 22 }}>
-              <Text style={{ fontSize: 13, fontWeight: '800', color: '#1a1a2e', marginBottom: 6 }}>
-                {s.h}
-              </Text>
-              <Text style={{ fontSize: 13, color: '#666', lineHeight: 21 }}>
-                {s.t}
-              </Text>
-            </View>
-          ))}
-        </ScrollView>
       </SafeAreaView>
     </Modal>
   );
