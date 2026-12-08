@@ -17,6 +17,7 @@ import {
 import { mergeWithCatalog } from '../../data/guideMerge';
 import { LOCAL_GUIDES } from '../firstAid/GuidesListScreen';
 
+
 // Shown only while the server is unreachable.
 const FALLBACK_STATS = { totalUsers: 0, totalAdmins: 0, totalGuides: 0, activeSosToday: 0 };
 const FALLBACK_BROADCASTS = [];

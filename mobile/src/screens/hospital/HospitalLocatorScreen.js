@@ -3,15 +3,14 @@ import {
   View, Text, StyleSheet, TouchableOpacity, Linking, Alert, ActivityIndicator,
   ScrollView, SafeAreaView, StatusBar, Platform, Modal, TextInput,
 } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import api from '../../api/axiosConfig';
 import useCallLogger from '../../utils/useCallLogger';
 import { reportEvent } from '../../utils/activityReporter';
-
-
+import BarangayCard from '../../components/BarangayCard';
 
 const SEARCH_RADIUS = 5000;
 const GPS_TIMEOUT_MS = 8000;
@@ -94,7 +93,7 @@ async function getQuickLocation() {
   const last = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 }).catch(() => null);
   try {
     const fresh = await withTimeout(
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }),
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
       GPS_TIMEOUT_MS,
       'GPS timed out'
     );
@@ -315,24 +314,24 @@ export default function HospitalLocatorScreen() {
       curated
         .filter((h) => h.isActive !== false) // only listed facilities (isActive) appear
         .map((h) => {
-        // The Hospital model stores location.coordinates as [longitude, latitude].
-        // Also accepts latitude/longitude in case the API sends them separately.
-        const lat = Number(h.latitude ?? h.location?.coordinates?.[1]);
-        const lng = Number(h.longitude ?? h.location?.coordinates?.[0]);
-        const ok = hasValidCoords(lat, lng);
-        return {
-          id: `v_${h._id}`,
-          name: h.name,
-          address: h.address || 'No address listed',
-          phone: h.phone || null,
-          isVerified: true,
-          lat: ok ? lat : null,
-          lng: ok ? lng : null,
-          distanceMeters: ok && location
-            ? getDistanceMeters(location.latitude, location.longitude, lat, lng)
-            : null,
-        };
-      }),
+          // The Hospital model stores location.coordinates as [longitude, latitude].
+          // Also accepts latitude/longitude in case the API sends them separately.
+          const lat = Number(h.latitude ?? h.location?.coordinates?.[1]);
+          const lng = Number(h.longitude ?? h.location?.coordinates?.[0]);
+          const ok = hasValidCoords(lat, lng);
+          return {
+            id: `v_${h._id}`,
+            name: h.name,
+            address: h.address || 'No address listed',
+            phone: h.phone || null,
+            isVerified: true,
+            lat: ok ? lat : null,
+            lng: ok ? lng : null,
+            distanceMeters: ok && location
+              ? getDistanceMeters(location.latitude, location.longitude, lat, lng)
+              : null,
+          };
+        }),
     [curated, location]
   );
 
@@ -396,12 +395,12 @@ export default function HospitalLocatorScreen() {
       activeOpacity={0.85}
     >
       <View style={styles.cardTop}>
-  <Ionicons name="business" size={22} color="green" style={{ marginRight: 10 }} />
-  <View style={{ flex: 1 }}>
-    <Text style={styles.cardName} numberOfLines={2}>{item.name}</Text>
-       <View style={styles.badgeRow}>
-         <Text style={[styles.distText, item.distanceMeters == null && { color: C.muted }]}>
-           {formatDistance(item.distanceMeters)}
+        <Ionicons name="business" size={22} color="green" style={{ marginRight: 10 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.cardName} numberOfLines={2}>{item.name}</Text>
+          <View style={styles.badgeRow}>
+            <Text style={[styles.distText, item.distanceMeters == null && { color: C.muted }]}>
+              {formatDistance(item.distanceMeters)}
             </Text>
             {item.isVerified && (
               <View style={styles.tagPill}>
@@ -447,7 +446,6 @@ export default function HospitalLocatorScreen() {
       </SafeAreaView>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        {/* Map shortcut */}
         <TouchableOpacity style={styles.mapRow} onPress={openAllOnMap} activeOpacity={0.8} disabled={!location}>
           <Ionicons name="map-outline" size={18} color={C.gray} />
           <Text style={styles.mapRowText}>View all hospitals on Google Maps</Text>
@@ -490,6 +488,10 @@ export default function HospitalLocatorScreen() {
           )}
         </View>
 
+        {/* Barangay card: its own section, shown only when the user is inside a saved barangay boundary */}
+        <View style={styles.sectionGap} />
+        <BarangayCard latitude={location?.latitude} longitude={location?.longitude} />
+
         {nearbyLoading && (
           <View style={styles.loaderRow}>
             <ActivityIndicator color={C.gray} />
@@ -507,9 +509,9 @@ export default function HospitalLocatorScreen() {
             </TouchableOpacity>
           </View>
         )}
-
+      <Text style={styles.listTitle}>Available Hospitals</Text>
         {visibleItems.map(renderItem)}
-
+        
         {!nearbyLoading && !hasAnyItem && !nearbyError && (
           <View style={styles.emptyCard}>
             <Ionicons name="business-outline" size={26} color={C.muted} />
@@ -587,7 +589,7 @@ export default function HospitalLocatorScreen() {
 
             <TouchableOpacity
               style={{
-                marginTop: 14, backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#cbd5e1',
+                marginTop: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: C.border,
                 paddingVertical: 12, borderRadius: 12, alignItems: 'center',
               }}
               onPress={() => setCallChoiceModal(null)}
@@ -697,13 +699,14 @@ const styles = StyleSheet.create({
   sectionHeadRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontSize: 16, fontWeight: '900', color: C.text, letterSpacing: 0.2 },
   sectionSub: { fontSize: 12, color: C.text, marginTop: 2, fontWeight: '500' },
+  sectionGap: { height: 4 },
+    listTitle: { fontSize: 16, fontWeight: '900', color: C.text, letterSpacing: 0.2, marginHorizontal: 16, marginTop: 6, marginBottom: 10 },
 
   searchInside: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.border },
   searchInput: { flex: 1, fontSize: 14, color: C.text, paddingVertical: 0, fontWeight: '400' },
 
   card: { backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 12, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#e2e8f0', shadowColor: '#0f172a', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
   cardTop: { flexDirection: 'row', gap: 12 },
-  iconCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   cardName: { fontSize: 14, fontWeight: '900', color: C.text, marginBottom: 6, letterSpacing: 0.2 },
 
   badgeRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 6 },
@@ -735,7 +738,6 @@ const styles = StyleSheet.create({
   grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.border, alignSelf: 'center', marginBottom: 12 },
   sheetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: C.border },
   sheetName: { fontSize: 16, fontWeight: '800', color: C.text },
-  sheetDist: { fontSize: 12, color: C.sub, marginTop: 3 },
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
   detailLabel: { fontSize: 10, color: C.muted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
   detailValue: { fontSize: 14, color: C.text, marginTop: 2, fontWeight: '500' },

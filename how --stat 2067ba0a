@@ -1,0 +1,128 @@
+[33mcommit 9cc1428198e0612a43e851138ffa7b5fa0c6c368[m
+Author: jammyrivas <jammyrivas10@gmail.com>
+Date:   Wed Dec 2 04:10:20 2026 +0800
+
+    RAILWAY DEPLOY
+
+ package-lock.json                                | 137 [32m+++++++[m[31m----[m
+ scripts/clearRecords.js                          |  52 [32m++++[m
+ scripts/createAdmin.js                           |  66 [32m+++++[m
+ scripts/resetDatabase.js                         |  63 [32m+++++[m
+ scripts/seedBuiltInGuides.js                     | 160 [32m+++++++++++++[m
+ scripts/seedSettings.js                          |  36 [32m+++[m
+ scripts/setMaintenance.js                        |  23 [32m++[m
+ server.js                                        |  30 [32m+[m[31m--[m
+ src/app.js                                       |  78 [32m+++[m[31m---[m
+ src/controllers/adminController.js               |  93 [32m++++++[m[31m-[m
+ src/controllers/authController.js                | 293 [32m++++++++++++++++++++++[m[31m-[m
+ src/controllers/callLogController.js             |  67 [32m++++++[m
+ src/controllers/chatbotResponseController.js     | 148 [32m++++++++++++[m
+ src/controllers/firstAidController.js            |  89 [32m++++++[m[31m-[m
+ src/controllers/firstAidUploadController.js      |  10 [32m+[m
+ src/controllers/groqChatController.js            | 207 [32m++++++++++++++++[m
+ src/controllers/guideViewController.js           |  40 [32m++++[m
+ src/controllers/hospitalController.js            | 247 [32m+++++++++++++++++[m[31m--[m
+ src/controllers/logEventController.js            |  45 [32m++++[m
+ src/controllers/notificationController.js        |  34 [32m++[m[31m-[m
+ src/controllers/publicSettingsController.js      |  16 [32m++[m
+ src/controllers/reportController.js              |  13 [32m+[m
+ src/controllers/settingsController.js            |  30 [32m++[m[31m-[m
+ src/controllers/systemLogController.js           |  66 [32m+++++[m
+ src/controllers/userController.js                | 103 [32m+++++++[m[31m-[m
+ src/data/guideAnswers.js                         | 234 [32m++++++++++++++++++[m
+ src/middlewares/authMiddleware.js                |  10 [32m+[m[31m-[m
+ src/middlewares/rateLimiter.js                   |   4 [32m+[m[31m-[m
+ src/middlewares/uploadGuideImage.js              |  29 [32m+++[m
+ src/models/CallLog.js                            |  15 [32m++[m
+ src/models/ChatbotResponse.js                    |  24 [32m+[m[31m-[m
+ src/models/FirstAidGuide.js                      |  21 [32m+[m[31m-[m
+ src/models/GuideView.js                          |  14 [32m++[m
+ src/models/Hospital.js                           |   4 [32m+[m[31m-[m
+ src/models/SystemLog.js                          |  40 [32m++++[m
+ src/models/User.js                               |   7 [32m+[m[31m-[m
+ src/routes/adminRoutes.js                        |  13 [32m+[m[31m-[m
+ src/routes/authRoutes.js                         |   9 [32m+[m
+ src/routes/callLogRoutes.js                      |  13 [32m+[m
+ src/routes/chatbotResponseRoutes.js              |  15 [32m++[m
+ src/routes/firstAidRoutes.js                     |  26 [32m+[m[31m-[m
+ src/routes/groqChatRoutes.js                     |   7 [32m+[m
+ src/routes/hospitalRoutes.js                     |  15 [32m+[m[31m-[m
+ src/routes/logEventRoutes.js                     |   8 [32m+[m
+ src/routes/publicSettingsRoutes.js               |   7 [32m+[m
+ src/routes/userRoutes.js                         |   1 [32m+[m
+ src/utils/requestDevice.js                       |  48 [32m++++[m
+ src/utils/seedData.js                            | 183 [32m++++++[m[31m--------[m
+ src/utils/systemLogger.js                        |  42 [32m++++[m
+ uploads/guides/guide_1796124376122_859077639.jpg | Bin [31m0[m -> [32m59034[m bytes
+ uploads/guides/guide_1796124378161_295265943.jpg | Bin [31m0[m -> [32m70746[m bytes
+ uploads/guides/guide_1796124378979_153094139.jpg | Bin [31m0[m -> [32m80889[m bytes
+ uploads/guides/guide_1796124380424_680462425.jpg | Bin [31m0[m -> [32m75539[m bytes
+ uploads/guides/guide_1796124380836_858109956.jpg | Bin [31m0[m -> [32m61539[m bytes
+ uploads/guides/guide_1796124381452_570331620.jpg | Bin [31m0[m -> [32m101956[m bytes
+ uploads/guides/guide_1796124382797_756489272.jpg | Bin [31m0[m -> [32m82220[m bytes
+ uploads/guides/guide_1796124383072_163060312.jpg | Bin [31m0[m -> [32m26515[m bytes
+ uploads/guides/guide_1796124383613_48700308.jpg  | Bin [31m0[m -> [32m81055[m bytes
+ uploads/guides/guide_1796124383885_466562696.jpg | Bin [31m0[m -> [32m88571[m bytes
+ uploads/guides/guide_1796124384678_677135913.jpg | Bin [31m0[m -> [32m73533[m bytes
+ uploads/guides/guide_1796125289877_602776812.jpg | Bin [31m0[m -> [32m53785[m bytes
+ uploads/guides/guide_1796125291449_247694572.jpg | Bin [31m0[m -> [32m72274[m bytes
+ uploads/guides/guide_1796125292351_528311088.jpg | Bin [31m0[m -> [32m78618[m bytes
+ uploads/guides/guide_1796125293552_146630184.jpg | Bin [31m0[m -> [32m66292[m bytes
+ uploads/guides/guide_1796125294673_242056146.jpg | Bin [31m0[m -> [32m74991[m bytes
+ uploads/guides/guide_1796125295335_834907978.jpg | Bin [31m0[m -> [32m69329[m bytes
+ uploads/guides/guide_1796125295933_339866073.jpg | Bin [31m0[m -> [32m24503[m bytes
+ uploads/guides/guide_1796125296637_387061819.jpg | Bin [31m0[m -> [32m76505[m bytes
+ uploads/guides/guide_1796125298019_348449190.jpg | Bin [31m0[m -> [32m85037[m bytes
+ uploads/guides/guide_1796125298875_526344396.jpg | Bin [31m0[m -> [32m72902[m bytes
+ uploads/guides/guide_1796125559742_43622522.jpg  | Bin [31m0[m -> [32m53082[m bytes
+ uploads/guides/guide_1796125561639_502612593.jpg | Bin [31m0[m -> [32m64510[m bytes
+ uploads/guides/guide_1796125562445_576081024.jpg | Bin [31m0[m -> [32m70784[m bytes
+ uploads/guides/guide_1796125563301_78482865.jpg  | Bin [31m0[m -> [32m68452[m bytes
+ uploads/guides/guide_1796125563681_409929160.jpg | Bin [31m0[m -> [32m62879[m bytes
+ uploads/guides/guide_1796125564302_14891438.jpg  | Bin [31m0[m -> [32m81637[m bytes
+ uploads/guides/guide_1796125564658_859112708.jpg | Bin [31m0[m -> [32m25166[m bytes
+ uploads/guides/guide_1796125565170_64144638.jpg  | Bin [31m0[m -> [32m77172[m bytes
+ uploads/guides/guide_1796125565685_982515839.jpg | Bin [31m0[m -> [32m80579[m bytes
+ uploads/guides/guide_1796125568333_250457370.jpg | Bin [31m0[m -> [32m67708[m bytes
+ uploads/guides/guide_1796125741869_533917813.jpg | Bin [31m0[m -> [32m58768[m bytes
+ uploads/guides/guide_1796125742082_870278161.jpg | Bin [31m0[m -> [32m56933[m bytes
+ uploads/guides/guide_1796125742251_486089479.jpg | Bin [31m0[m -> [32m27356[m bytes
+ uploads/guides/guide_1796125742441_286544839.jpg | Bin [31m0[m -> [32m52097[m bytes
+ uploads/guides/guide_1796125742660_281706979.jpg | Bin [31m0[m -> [32m77015[m bytes
+ uploads/guides/guide_1796125742868_919024237.jpg | Bin [31m0[m -> [32m69453[m bytes
+ uploads/guides/guide_1796125743557_791168231.jpg | Bin [31m0[m -> [32m50500[m bytes
+ uploads/guides/guide_1796125839432_125541479.jpg | Bin [31m0[m -> [32m68593[m bytes
+ uploads/guides/guide_1796125839701_339050293.jpg | Bin [31m0[m -> [32m61321[m bytes
+ uploads/guides/guide_1796125840487_35877457.jpg  | Bin [31m0[m -> [32m70438[m bytes
+ uploads/guides/guide_1796125841082_287067245.jpg | Bin [31m0[m -> [32m105182[m bytes
+ uploads/guides/guide_1796125841337_106732233.jpg | Bin [31m0[m -> [32m43404[m bytes
+ uploads/guides/guide_1796125958291_437628702.jpg | Bin [31m0[m -> [32m42791[m bytes
+ uploads/guides/guide_1796125958823_111668330.jpg | Bin [31m0[m -> [32m127454[m bytes
+ uploads/guides/guide_1796125959015_405124104.jpg | Bin [31m0[m -> [32m68822[m bytes
+ uploads/guides/guide_1796125959247_601170280.jpg | Bin [31m0[m -> [32m74263[m bytes
+ uploads/guides/guide_1796125959801_721461492.jpg | Bin [31m0[m -> [32m79040[m bytes
+ uploads/guides/guide_1796126068415_395368059.jpg | Bin [31m0[m -> [32m82935[m bytes
+ uploads/guides/guide_1796126069153_536255253.jpg | Bin [31m0[m -> [32m71766[m bytes
+ uploads/guides/guide_1796126069372_293579241.jpg | Bin [31m0[m -> [32m86783[m bytes
+ uploads/guides/guide_1796126070300_479041245.jpg | Bin [31m0[m -> [32m85463[m bytes
+ uploads/guides/guide_1796126071026_440017075.jpg | Bin [31m0[m -> [32m114524[m bytes
+ uploads/guides/guide_1796126071305_957466723.jpg | Bin [31m0[m -> [32m76023[m bytes
+ uploads/guides/guide_1796126204491_865973037.jpg | Bin [31m0[m -> [32m70576[m bytes
+ uploads/guides/guide_1796126206554_149545581.jpg | Bin [31m0[m -> [32m76337[m bytes
+ uploads/guides/guide_1796126206806_749048738.jpg | Bin [31m0[m -> [32m92974[m bytes
+ uploads/guides/guide_1796126207234_281366684.jpg | Bin [31m0[m -> [32m65786[m bytes
+ uploads/guides/guide_1796126207449_85953468.jpg  | Bin [31m0[m -> [32m75522[m bytes
+ uploads/guides/guide_1796126207676_581053591.jpg | Bin [31m0[m -> [32m104981[m bytes
+ uploads/guides/guide_1796126208338_694870138.jpg | Bin [31m0[m -> [32m102667[m bytes
+ uploads/guides/guide_1796126324585_449127856.jpg | Bin [31m0[m -> [32m66891[m bytes
+ uploads/guides/guide_1796126324830_462577598.jpg | Bin [31m0[m -> [32m44534[m bytes
+ uploads/guides/guide_1796126325048_122774950.jpg | Bin [31m0[m -> [32m62761[m bytes
+ uploads/guides/guide_1796126325307_810616062.jpg | Bin [31m0[m -> [32m71450[m bytes
+ uploads/guides/guide_1796126326264_490226962.jpg | Bin [31m0[m -> [32m104418[m bytes
+ uploads/guides/guide_1796126326922_59984878.jpg  | Bin [31m0[m -> [32m48204[m bytes
+ uploads/guides/guide_1796126327330_206254406.jpg | Bin [31m0[m -> [32m43048[m bytes
+ uploads/guides/guide_1796126400662_159485819.jpg | Bin [31m0[m -> [32m96923[m bytes
+ uploads/guides/guide_1796126400916_871318021.jpg | Bin [31m0[m -> [32m93590[m bytes
+ uploads/guides/guide_1796126401216_918758158.jpg | Bin [31m0[m -> [32m112833[m bytes
+ uploads/guides/guide_1796126402554_680001094.jpg | Bin [31m0[m -> [32m43543[m bytes
+ 121 files changed, 2612 insertions(+), 323 deletions(-)

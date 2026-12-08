@@ -25,6 +25,7 @@ app.use('/api/chatbot', require('./routes/chatbotRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/user', require('./routes/userRoutes'));
 app.use('/api/settings', require('./routes/publicSettingsRoutes'));
+app.use('/api/barangays', require('./routes/barangayRoutes'));
 app.get('/api/hotlines', require('./controllers/settingsController').getPublicHotlines);
 app.get('/api/notifications/public', require('./controllers/notificationController').getPublicNotifications);
 
@@ -34,6 +35,7 @@ app.use('/api/chatbot-responses', require('./routes/chatbotResponseRoutes'));
 app.use('/api/call-logs', require('./routes/callLogRoutes'));
 app.use('/api/logs', require('./routes/logEventRoutes'));
 
+// 404 and error handlers stay last
 app.use((req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` }));
 
 app.use((err, req, res, next) => {
